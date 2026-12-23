@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./docs/FORK_PLAN.md"><strong>Fork plan</strong></a> ·
-  <a href="./docs/operations/development.md">Development</a> ·
+  <a href="./docs/operations/00_development.md">Development</a> ·
   <a href="https://github.com/pingdotgg/t3code"><strong>T3 Code (upstream)</strong></a>
 </p>
 
@@ -61,7 +61,7 @@ gh repo set-default Joeydekruis/trail-v2    # once per machine — PRs must not 
 git remote set-url --push upstream DISABLE   # if you added the upstream remote
 ```
 
-Use the [development runbook](./docs/operations/development.md#trail-fork-checkout) for clone/remotes, Windows long-path checkout, dev containers, and isolated state under a worktree’s `.t3` (never develop against `~/.t3/userdata`).
+Use the [development runbook](./docs/operations/00_development.md#trail-fork-checkout) for clone/remotes, Windows long-path checkout, dev containers, and isolated state under a worktree’s `.t3` (never develop against `~/.t3/userdata`).
 
 ## Run locally
 
@@ -73,13 +73,13 @@ Use the [development runbook](./docs/operations/development.md#trail-fork-checko
 
 Read **ports and the pairing URL** from the `[dev-runner]` line in the terminal. Open the pairing URL in a browser before the UI can talk to the server.
 
-For agent turns without spending on a model, `vp run dev` registers **Replay (dev)**; see [development.md](./docs/operations/development.md#replay-provider).
+For agent turns without spending on a model, `vp run dev` registers **Replay (dev)**; see [00_development.md](./docs/operations/00_development.md).
 
 ## Desktop: how we test
 
 ### Day-to-day development
 
-`vp run dev:desktop` builds and launches the Electron shell with the same backend as web dev. Renderer hot reload follows the same rules as upstream; macOS passkeys need a signed build — see [Connect setup](./docs/operations/connect-setup.md#desktop-passkeys).
+`vp run dev:desktop` builds and launches the Electron shell with the same backend as web dev. Renderer hot reload follows the same rules as upstream; macOS passkeys need a signed build — see [Connect setup](./docs/operations/02_connect-setup.md#desktop-passkeys).
 
 ### Unit and integration tests
 
@@ -121,7 +121,7 @@ Use server + web or desktop against an isolated `.t3` home. The maintainer skill
 
 ### Local unsigned artifacts
 
-Default output directory: `release/`. Commands from [development.md](./docs/operations/development.md#desktop-artifacts):
+Default output directory: `release/`. Commands from [00_development.md](./docs/operations/00_development.md#desktop-artifacts):
 
 ```sh
 vp run dist:desktop:dmg          # macOS (host arch by default)
@@ -129,7 +129,7 @@ vp run dist:desktop:win          # Windows NSIS
 vp run dist:desktop:linux        # Linux AppImage x64
 ```
 
-More targets and flags: `vp run dist:desktop:artifact --help`. Builds are **unsigned** unless you pass `--signed` and configure certificates per the [release runbook](./docs/operations/release.md).
+More targets and flags: `vp run dist:desktop:artifact --help`. Builds are **unsigned** unless you pass `--signed` and configure certificates per the [release runbook](./docs/operations/03_release.md).
 
 Platform prerequisites (Rust, libsecret on Linux, Xcode CLT on macOS, MSVC on Windows) are documented in the same development page.
 
@@ -173,8 +173,8 @@ Until that ships, treat **local `dist:desktop:*` + launch smoke** as the bar for
 | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | [FORK_PLAN.md](./docs/FORK_PLAN.md)                          | Roadmap, design choices, deployment checklist                          |
 | [trail-maintainer.md](./docs/operations/trail-maintainer.md) | Releases + weekly T3 sync for this fork                                |
-| [development.md](./docs/operations/development.md)           | Full dev setup, desktop artifacts, signing                             |
-| [release.md](./docs/operations/release.md)                   | Upstream’s six-target release train (reference)                        |
+| [00_development.md](./docs/operations/00_development.md)     | Full dev setup, desktop artifacts, signing                             |
+| [03_release.md](./docs/operations/03_release.md)             | Upstream’s six-target release train (reference)                        |
 | [AGENTS.md](./AGENTS.md)                                     | Contributor agent rules (T3 monorepo conventions)                      |
 | T3 user docs under [docs/user/](./docs/user/)                | Agents, git, remote access — still accurate for the underlying product |
 

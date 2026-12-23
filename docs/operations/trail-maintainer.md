@@ -1,6 +1,6 @@
 # Trail maintainer runbook
 
-Procedures for this fork only. Upstream T3’s full release train lives in [release.md](./release.md). Fork strategy lives in [FORK_PLAN.md](../FORK_PLAN.md).
+Procedures for this fork only. Upstream T3’s full release train lives in [03_release.md](./03_release.md). Fork strategy lives in [FORK_PLAN.md](../FORK_PLAN.md).
 
 ## Calendar
 
@@ -141,7 +141,7 @@ cd /path/to/trail-v2
 vp i
 ```
 
-Install details: [development.md](./development.md#first-checkout) and [desktop artifacts](./development.md#desktop-artifacts).
+Install details: [00_development.md](./00_development.md#first-checkout) and [desktop artifacts](./00_development.md#desktop-artifacts).
 
 ### macOS (DMG)
 
@@ -155,7 +155,7 @@ vp run dist:desktop:dmg:arm64
 
 - **Output:** `release/` (`.dmg` and staging files).
 - **Install:** open DMG → drag app to Applications. If blocked: right-click → Open, or `xattr -cr "/Applications/T3 Code.app"` (name may include “Beta”).
-- **Extra:** Xcode Command Line Tools, Rust (resource monitor). See [macOS DMG prerequisites](./development.md#macos-dmg-prerequisites).
+- **Extra:** Xcode Command Line Tools, Rust (resource monitor). See [macOS DMG prerequisites](./00_development.md#macos-dmg-prerequisites).
 
 ### Windows (NSIS installer)
 
@@ -168,8 +168,8 @@ vp run dist:desktop:win:x64      # explicit x64
 
 - **Output:** `release/` (`.exe` installer).
 - **Install:** run installer; on SmartScreen choose **More info** → **Run anyway**.
-- **Extra:** Rust, Python 3, VS Build Tools with C++. See [Windows installer prerequisites](./development.md#windows-installer-prerequisites).
-- **WSL remotes:** full T3 releases bundle a Linux CLI archive. Local builds can pass `--wsl-runtime` when needed; see [release.md — Windows payload](./release.md#windows-payload-topology-and-update-validation).
+- **Extra:** Rust, Python 3, VS Build Tools with C++. See [Windows installer prerequisites](./00_development.md#windows-installer-prerequisites).
+- **WSL remotes:** full T3 releases bundle a Linux CLI archive. Local builds can pass `--wsl-runtime` when needed; see [03_release.md — Windows payload](./03_release.md#windows-payload-topology-and-update-validation).
 
 ### After building
 
@@ -203,5 +203,5 @@ For a packaged build, point `--executable` at the built `.app` / installer outpu
 | [FORK_PLAN.md](../FORK_PLAN.md)          | Why we fork, phases, deployment backlog |
 | [PATCHES.md](../../PATCHES.md)           | Seams in upstream files                 |
 | [trail-sync-log.md](./trail-sync-log.md) | Weekly merge history                    |
-| [development.md](./development.md)       | Dev setup and artifact prerequisites    |
-| [release.md](./release.md)               | How T3 upstream ships (reference)       |
+| [00_development.md](./00_development.md) | Dev setup and artifact prerequisites    |
+| [03_release.md](./03_release.md)         | How T3 upstream ships (reference)       |
