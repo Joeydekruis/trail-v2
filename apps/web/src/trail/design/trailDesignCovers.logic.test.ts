@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   designPageSummary,
@@ -42,9 +42,9 @@ describe("trailDesignCovers", () => {
     expect(index.get("components/data-table")).toEqual([
       { folder: "invoices", page: "list", title: "List" },
     ]);
-    expect(designUsedByForSelection(folders, { folder: "components", page: "data-table" })).toEqual([
-      { folder: "invoices", page: "list", title: "List" },
-    ]);
+    expect(designUsedByForSelection(folders, { folder: "components", page: "data-table" })).toEqual(
+      [{ folder: "invoices", page: "list", title: "List" }],
+    );
   });
 
   it("finds page summary for selection", () => {

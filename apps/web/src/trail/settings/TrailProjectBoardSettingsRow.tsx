@@ -21,7 +21,7 @@ export function TrailProjectBoardSettingsRow() {
       settingKeys={["trailBoardAutopilotEnabled"]}
       mixed={mixedAutopilot}
       id="trail-board-autopilot"
-      title={gt("Board autopilot")}
+      title={gt`Board autopilot`}
       description={
         <T>
           When a slot opens in In progress, automatically start the next Todo issue in this
@@ -31,8 +31,8 @@ export function TrailProjectBoardSettingsRow() {
       resetAction={
         settings.trailBoardAutopilotEnabled ? (
           <SettingResetButton
-            ariaLabel={gt("Reset board autopilot to default")}
-            tooltip={gt("Turn autopilot off")}
+            ariaLabel={gt`Reset board autopilot to default`}
+            tooltip={gt`Turn autopilot off`}
             onClick={() =>
               updateSettings({
                 trailBoardAutopilotEnabled: DEFAULT_SERVER_SETTINGS.trailBoardAutopilotEnabled,
@@ -43,7 +43,7 @@ export function TrailProjectBoardSettingsRow() {
       }
       control={
         <Switch
-          aria-label={gt("Board autopilot")}
+          aria-label={gt`Board autopilot`}
           mixed={mixedAutopilot}
           checked={mixedAutopilot ? false : settings.trailBoardAutopilotEnabled}
           onCheckedChange={(enabled) => updateSettings({ trailBoardAutopilotEnabled: enabled })}

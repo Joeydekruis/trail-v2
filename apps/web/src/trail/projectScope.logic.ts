@@ -19,8 +19,10 @@ export function resolveTrailSidebarProjectScopeKeys(input: {
   const resolved = resolveSidebarProjectScopeKeys({
     groups: input.groups,
     keys: input.persistedKeys.slice(0, 1),
-    settings: input.settings,
-    canClearMissingScope: input.canClearMissingScope,
+    ...(input.settings !== undefined ? { settings: input.settings } : {}),
+    ...(input.canClearMissingScope !== undefined
+      ? { canClearMissingScope: input.canClearMissingScope }
+      : {}),
   }).filter((key) => {
     const group = input.groups.find((candidate) => candidate.projectKey === key);
     return group !== undefined && !group.archived;

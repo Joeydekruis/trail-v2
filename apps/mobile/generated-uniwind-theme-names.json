@@ -1,4 +1,6 @@
 [
+  "trail-light",
+  "trail-dark",
   "t3-chat-light",
   "t3-chat-dark",
   "grove-light",
@@ -8,5 +10,7 @@
   "ember-light",
   "ember-dark",
   "iris-light",
-  "iris-dark"
+  "iris-dark",
+  "t3-code-light",
+  "t3-code-dark"
 ]

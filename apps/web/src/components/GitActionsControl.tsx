@@ -1189,8 +1189,9 @@ function CheckoutGitActionsControl({
     RUNNING_SOURCE_CONTROL_ACTIONS,
   );
   const isDefaultRef = gitStatusForActions?.isDefaultRef ?? false;
-  const gitChangeRequestWorkflow = serverConfig?.settings
-    ? resolveProjectSettings(serverConfig.settings, owner?.projectId ?? null).settings
+  const environmentSettings = useAtomValue(configAtom, (config) => config?.settings);
+  const gitChangeRequestWorkflow = environmentSettings
+    ? resolveProjectSettings(environmentSettings, owner?.projectId ?? null).settings
         .gitChangeRequestWorkflow
     : "pull-request";
 

@@ -33,8 +33,8 @@ export function SidebarTrailNav() {
   const openIssueCount = useTrailSidebarOpenIssueCount();
 
   const labels: Record<SidebarTrailNavId, string> = {
-    dashboard: gt("Dashboard", { $context: "Trail sidebar nav" }),
-    issues: gt("Issues", { $context: "Trail sidebar nav" }),
+    dashboard: gt({ context: "Trail sidebar nav" })`Dashboard`,
+    issues: gt({ context: "Trail sidebar nav" })`Issues`,
   };
 
   const closeMobileSidebar = () => {

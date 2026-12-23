@@ -815,7 +815,9 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
         );
       const projectFaviconHint = input.projectFaviconPath ?? undefined;
       let faviconPath =
-        input.projectCheckout === "pending" ? null : yield* resolveProjectFavicon(projectFaviconHint);
+        input.projectCheckout === "pending"
+          ? null
+          : yield* resolveProjectFavicon(projectFaviconHint);
       if (faviconPath === null && input.projectCheckout !== "pending") {
         yield* faviconResolver.invalidate(workspaceRoot);
         faviconPath = yield* resolveProjectFavicon(projectFaviconHint);

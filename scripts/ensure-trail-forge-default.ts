@@ -44,7 +44,9 @@ const pushUpstream = run("git", ["remote", "get-url", "--push", "upstream"], wor
 if (pushUpstream.ok && pushUpstream.out !== "DISABLE") {
   const set = run("git", ["remote", "set-url", "--push", "upstream", "DISABLE"], worktree);
   if (!set.ok) {
-    process.stderr.write(`ensure-trail-forge-default: could not disable upstream push: ${set.out}\n`);
+    process.stderr.write(
+      `ensure-trail-forge-default: could not disable upstream push: ${set.out}\n`,
+    );
   }
 }
 

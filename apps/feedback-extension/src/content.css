@@ -3,7 +3,9 @@
   z-index: 2147483646;
   right: 16px;
   bottom: 16px;
-  font: 13px/1.4 system-ui, sans-serif;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
   color: #0f1419;
 }
 
@@ -52,7 +54,9 @@
   border: 1px solid rgba(0, 0, 0, 0.12);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
   padding: 12px;
-  font: 13px/1.4 system-ui, sans-serif;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
 }
 
 #trail-feedback-comment-panel textarea {

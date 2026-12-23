@@ -56,7 +56,7 @@ export function BoardLabelFilter({
       </MenuTrigger>
       <MenuPopup align="end" side="bottom" className="max-h-80 overflow-y-auto">
         <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-          {gt("Column status")}
+          {gt`Column status`}
         </div>
         {STATUS_OPTIONS.map((name) => (
           <MenuCheckboxItem
@@ -72,7 +72,7 @@ export function BoardLabelFilter({
           <>
             <MenuSeparator />
             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              {gt("Other labels")}
+              {gt`Other labels`}
             </div>
             {otherLabels.map((name) => (
               <MenuCheckboxItem

@@ -38,15 +38,15 @@ type IssueEntry = EnvironmentIssueEntry;
 function boardColumnTitle(gt: ReturnType<typeof useGT>, columnId: BoardColumnId): string {
   switch (columnId) {
     case "backlog":
-      return gt("Backlog", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Backlog`;
     case "todo":
-      return gt("Todo", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Todo`;
     case "in-progress":
-      return gt("In progress", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`In progress`;
     case "review":
-      return gt("Review", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Review`;
     case "done":
-      return gt("Done", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Done`;
   }
 }
 

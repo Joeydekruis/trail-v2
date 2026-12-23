@@ -5,7 +5,9 @@
     <title>Trail Feedback</title>
     <style>
       body {
-        font: 13px/1.4 system-ui, sans-serif;
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
         margin: 12px;
         width: 320px;
         color: #0f1419;
@@ -60,7 +62,9 @@
         padding: 8px;
         max-height: 160px;
         overflow: auto;
-        font: 10px/1.35 ui-monospace, monospace;
+        font:
+          10px/1.35 ui-monospace,
+          monospace;
         background: #0f1419;
         color: #b8c0cc;
         border-radius: 6px;
@@ -113,12 +117,10 @@
     </label>
     <div class="debug-block" id="debugBlock">
       <label for="originOverride">Trail-URL (optioneel)</label>
-      <input
-        id="originOverride"
-        placeholder="http://127.0.0.1:5733"
-        autocomplete="off"
-      />
-      <p class="hint">Exacte dev-URL uit de terminal (pairing). Alleen nodig bij meerdere worktrees.</p>
+      <input id="originOverride" placeholder="http://127.0.0.1:5733" autocomplete="off" />
+      <p class="hint">
+        Exacte dev-URL uit de terminal (pairing). Alleen nodig bij meerdere worktrees.
+      </p>
       <button id="saveOrigin" type="button" style="background: #e8ecf0; margin-top: 6px">
         URL onthouden
       </button>

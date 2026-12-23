@@ -45,13 +45,12 @@ export function TrailChatMainStage({
   readonly pendingRelativePaths: ReadonlySet<string>;
   readonly children: ReactNode;
 }) {
-  if (!TRAIL_CENTER_CHAT_FILE_TABS || !workspaceRoot) {
-    return children;
-  }
-
   const fileState = useTrailChatFileTabsStore(
     (store) => store.byThreadKey[scopedThreadKey(threadRef)],
   );
+  if (!TRAIL_CENTER_CHAT_FILE_TABS || !workspaceRoot) {
+    return children;
+  }
   const active = fileState?.active ?? "chat";
   const activeTab = fileState?.tabs.find((tab) => tab.relativePath === active);
 

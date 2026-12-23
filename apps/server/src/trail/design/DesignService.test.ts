@@ -14,7 +14,7 @@ const projectId = ProjectId.make("project-design-test");
 
 const layerTest = (
   workspaceRoot: string,
-  git?: Partial<Layer.Layer.Success<typeof GitVcsDriver.GitVcsDriver>>,
+  git?: Partial<Pick<GitVcsDriver.GitVcsDriver["Service"], "execute">>,
 ) =>
   DesignService.layer.pipe(
     Layer.provide(
@@ -33,7 +33,7 @@ const layerTest = (
       Layer.mock(GitVcsDriver.GitVcsDriver)({
         execute: () =>
           Effect.succeed({
-            exitCode: 1,
+            exitCode: 1 as GitVcsDriver.ExecuteGitResult["exitCode"],
             stdout: "",
             stderr: "",
             stdoutTruncated: false,
@@ -229,7 +229,7 @@ it.layer(NodeServices.layer)("DesignService.list", (it) => {
                 const spec = String(input.args.at(-1) ?? "");
                 return input.args[0] === "show" && spec.startsWith("aaaaaaa:")
                   ? Effect.succeed({
-                      exitCode: 0,
+                      exitCode: 0 as GitVcsDriver.ExecuteGitResult["exitCode"],
                       stdout: "<!DOCTYPE html><html><body>v1</body></html>",
                       stderr: "",
                       stdoutTruncated: false,

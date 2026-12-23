@@ -33,7 +33,10 @@ import {
   useRightPanelStore,
   withPullRequestUrlHost,
 } from "../../rightPanelStore";
-import { TRAIL_CENTER_CHAT_FILE_TABS, openTrailChatFile } from "../../trail/chat/trailChatFileTabsStore";
+import {
+  TRAIL_CENTER_CHAT_FILE_TABS,
+  openTrailChatFile,
+} from "../../trail/chat/trailChatFileTabsStore";
 import { closeRightPanel } from "../../lib/closeRightPanel";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { readThreadPreviewState, setActivePreviewTab } from "../../previewStateStore";

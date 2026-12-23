@@ -12,7 +12,10 @@ import {
   sanitizeComposerContextLabel,
   toKindScopedComposerContextId,
 } from "@t3tools/shared/composerContextReferences";
-import type { TrailFeedbackAnnotationWire, TrailFeedbackSubmitManifest } from "@t3tools/trail-contracts";
+import type {
+  TrailFeedbackAnnotationWire,
+  TrailFeedbackSubmitManifest,
+} from "@t3tools/trail-contracts";
 
 import { normalizeElementContextSelection } from "./elementContext.ts";
 

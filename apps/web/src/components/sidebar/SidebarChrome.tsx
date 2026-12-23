@@ -1,9 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChartNoAxesColumnIcon,
-  SettingsIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -182,7 +177,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   const router = useRouter();
   return (
     <Link
-      aria-label={gt("{app} home", { app: TRAIL_APP_BASE_NAME })}
+      aria-label={gt`${{ app: TRAIL_APP_BASE_NAME }} home`}
       className={cn(
         "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
         onBackdrop ? "text-white" : "text-foreground",
@@ -208,7 +203,6 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
         onBackdrop ? "text-white" : "text-foreground",
       )}
     >
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
       {TRAIL_APP_BASE_NAME}
     </span>
   );

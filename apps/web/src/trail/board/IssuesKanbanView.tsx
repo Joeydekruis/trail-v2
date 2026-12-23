@@ -47,21 +47,23 @@ import {
 import { BoardLabelFilter } from "./BoardLabelFilter";
 import { TrailBoardCard } from "./TrailBoardCard";
 import { TrailIssueDrawer, type TrailIssueSelection } from "./TrailIssueDrawer";
+import { useTrailBoardAutopilot } from "./useTrailBoardAutopilot";
+import { useTrailIssueWork } from "./useTrailIssueWork";
 
 const PAGE_SIZE = 100;
 
 function boardColumnTitle(gt: ReturnType<typeof useGT>, columnId: BoardColumnId): string {
   switch (columnId) {
     case "backlog":
-      return gt("Backlog", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Backlog`;
     case "todo":
-      return gt("Todo", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Todo`;
     case "in-progress":
-      return gt("In progress", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`In progress`;
     case "review":
-      return gt("Review", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Review`;
     case "done":
-      return gt("Done", { $context: "kanban column" });
+      return gt({ context: "kanban column" })`Done`;
   }
 }
 
@@ -134,6 +136,15 @@ export function IssuesKanbanView() {
   const held = holdIssuePages(list.answers, pages);
   const groups = groupIssues(held, "", projects, "updated");
   const rows = groups.flatMap((group) => group.rows);
+  const boardAutopilot = useTrailBoardAutopilot(
+    search.selectedEnvironmentId ?? null,
+    search.selectedProjectId ?? null,
+  );
+  const boardWork = useTrailIssueWork({
+    rows,
+    onListRefresh: () => list.refresh(),
+    autopilotEnabled: boardAutopilot.enabled,
+  });
 
   const filteredRows = filterIssuesByLabelNames(rows, search.label ?? []);
   const columns = groupIssuesByBoardColumn(filteredRows);
@@ -202,8 +213,8 @@ export function IssuesKanbanView() {
 
   const boardBody: ReactNode = !issuesSupported ? (
     <PullRequestsUnavailableState
-      title={gt("Board unavailable")}
-      error={gt("Update this environment's T3 Code server to browse issues.")}
+      title={gt`Board unavailable`}
+      error={gt`Update this environment's T3 Code server to browse issues.`}
     />
   ) : noneAnswered && list.isPending ? (
     <PullRequestListGhost />
@@ -307,7 +318,7 @@ export function IssuesKanbanView() {
           reserveNativeControls
           className="relative bg-background"
         >
-          <WorkspaceBreadcrumb ariaLabel={gt("Board breadcrumb")}>
+          <WorkspaceBreadcrumb ariaLabel={gt`Board breadcrumb`}>
             <WorkspaceBreadcrumbItem current>
               <h1 className="truncate">
                 <T context="page title, kanban board">Board</T>
@@ -341,7 +352,7 @@ export function IssuesKanbanView() {
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={gt("Refresh board")}
+                aria-label={gt`Refresh board`}
                 onClick={list.refresh}
                 disabled={list.isPending}
               >
@@ -357,6 +368,7 @@ export function IssuesKanbanView() {
         open={selection !== null}
         selection={selection}
         listEntry={selectedEntry}
+        work={boardWork}
         onOpenChange={(open) => {
           if (!open) updateSearch(clearedSelection);
         }}

@@ -1,12 +1,12 @@
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import type { IssueRef } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
+import { useState } from "react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { readableFailure } from "~/components/pullRequest/pullRequestDetail.logic";
 import { toastManager } from "~/components/ui/toast";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
 import { issueEnvironment } from "~/state/issues";
@@ -18,7 +18,13 @@ import {
   mergeIssueLabelsForColumn,
 } from "./boardColumns.logic";
 import {
+  applyOptimisticColumnMoves,
   hasInProgressMutex,
+  issueEntriesEqual,
+  issueEntryIdentityKey,
+  issueLabelSignature,
+  type MovableBoardColumn,
+  type OptimisticColumnMove,
   pickNextOpenTodo,
   projectIssueBoardRows,
 } from "./trailBoardQueue.logic";
@@ -30,7 +36,7 @@ export type TrailIssueWork = ReturnType<typeof useTrailIssueWork>;
 export type TrailIssueWorkActions = {
   startIssueWork: (
     entry: EnvironmentIssueEntry,
-    options?: { readonly body?: string | null },
+    options?: { readonly body?: string | null; readonly openThread?: boolean },
   ) => Promise<void>;
   markForReview: (entry: EnvironmentIssueEntry) => Promise<void>;
   moveToColumn: (entry: EnvironmentIssueEntry, column: BoardColumnId) => Promise<void>;
@@ -56,29 +62,48 @@ export function useTrailIssueWork({
   readonly autopilotEnabled: boolean;
 }) {
   const handleNewThread = useNewThreadHandler();
+  const m = useMessages();
   const updateIssue = useAtomCommand(issueEnvironment.update, { reportFailure: false });
   const linkIssue = useAtomCommand(threadEnvironment.linkIssue, { reportFailure: false });
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
     reportFailure: false,
   });
 
-  const applyColumnLabels = async (
-    entry: EnvironmentIssueEntry,
-    column: "todo" | "in-progress" | "review",
-  ) => {
+  const [optimisticMoves, setOptimisticMoves] = useState<ReadonlyMap<string, OptimisticColumnMove>>(
+    () => new Map(),
+  );
+
+  const applyColumnLabels = async (entry: EnvironmentIssueEntry, column: MovableBoardColumn) => {
     const labels = mergeIssueLabelsForColumn(
       entry.labels.map((label) => label.name),
       column,
     );
-    return updateIssue({
+    const key = issueEntryIdentityKey(entry);
+    const move: OptimisticColumnMove = {
+      column,
+      baseSignature: issueLabelSignature(
+        rows.find((row) => issueEntriesEqual(row, entry)) ?? entry,
+      ),
+    };
+    setOptimisticMoves((previous) => new Map(previous).set(key, move));
+    const result = await updateIssue({
       environmentId: entry.environmentId,
       input: { ...issueRefFromEntry(entry), labels: [...labels] },
     });
+    if (result._tag === "Failure") {
+      setOptimisticMoves((previous) => {
+        if (previous.get(key) !== move) return previous;
+        const next = new Map(previous);
+        next.delete(key);
+        return next;
+      });
+    }
+    return result;
   };
 
   const startIssueWork = async (
     entry: EnvironmentIssueEntry,
-    options?: { readonly body?: string | null },
+    options?: { readonly body?: string | null; readonly openThread?: boolean },
     mutexRows: readonly EnvironmentIssueEntry[] = rows,
   ) => {
     if (entry.state.category === "closed") return;
@@ -127,6 +152,7 @@ export function useTrailIssueWork({
     const opened = await handleNewThread(scopeProjectRef(entry.environmentId, entry.projectId), {
       prompt,
       replace: false,
+      navigate: options?.openThread ?? true,
     });
     if (opened === null) {
       return;
@@ -176,14 +202,7 @@ export function useTrailIssueWork({
   };
 
   const moveToBacklog = async (entry: EnvironmentIssueEntry) => {
-    const labels = mergeIssueLabelsForColumn(
-      entry.labels.map((label) => label.name),
-      "backlog",
-    );
-    const updated = await updateIssue({
-      environmentId: entry.environmentId,
-      input: { ...issueRefFromEntry(entry), labels: [...labels] },
-    });
+    const updated = await applyColumnLabels(entry, "backlog");
     if (updated._tag === "Failure") {
       toastManager.add({
         type: "error",
@@ -223,7 +242,7 @@ export function useTrailIssueWork({
     const projectedRows = projectIssueBoardRows(rows, entry, "review");
     const nextTodo = pickNextOpenTodo(projectedRows);
     if (nextTodo === undefined) return;
-    await startIssueWork(nextTodo, undefined, projectedRows);
+    await startIssueWork(nextTodo, { openThread: false }, projectedRows);
   };
 
   const queueTodo = async (entry: EnvironmentIssueEntry) => {
@@ -241,7 +260,7 @@ export function useTrailIssueWork({
     }
     onListRefresh();
     if (autopilotEnabled && !hasInProgressMutex(rows)) {
-      await startIssueWork(entry);
+      await startIssueWork(entry, { openThread: false });
     }
   };
 
@@ -263,7 +282,7 @@ export function useTrailIssueWork({
       return;
     }
     if (column === "in-progress") {
-      await startIssueWork(entry);
+      await startIssueWork(entry, { openThread: false });
       return;
     }
     if (column === "review") {
@@ -277,5 +296,7 @@ export function useTrailIssueWork({
     markForReview,
     queueTodo,
     moveToColumn,
+    withOptimisticMoves: (boardRows: readonly EnvironmentIssueEntry[]) =>
+      applyOptimisticColumnMoves(boardRows, optimisticMoves),
   };
 }

@@ -1,7 +1,7 @@
 {
   "name": "@t3tools/feedback-extension",
-  "private": true,
   "version": "0.1.5",
+  "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

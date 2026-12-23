@@ -507,22 +507,18 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             settingKeys={["gitChangeRequestWorkflow"]}
             mixed={mixedGitWorkflow}
             {...searchableSetting("git-change-request-workflow")}
-            title={gt("Thread git actions")}
+            title={gt`Thread git actions`}
             description={
               isProjectScope
-                ? gt(
-                    "Direct push keeps thread git actions at commit and push. Pull request includes create-PR steps on feature refs.",
-                  )
-                : gt(
-                    "Default for new projects: direct push or pull request stacked actions in thread git controls.",
-                  )
+                ? gt`Direct push keeps thread git actions at commit and push. Pull request includes create-PR steps on feature refs.`
+                : gt`Default for new projects: direct push or pull request stacked actions in thread git controls.`
             }
             resetAction={
               settings.gitChangeRequestWorkflow !==
               DEFAULT_SERVER_SETTINGS.gitChangeRequestWorkflow ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset thread git actions to default")}
-                  tooltip={gt("Use pull request workflow")}
+                  ariaLabel={gt`Reset thread git actions to default`}
+                  tooltip={gt`Use pull request workflow`}
                   onClick={() =>
                     updateSettings({
                       gitChangeRequestWorkflow: DEFAULT_SERVER_SETTINGS.gitChangeRequestWorkflow,
@@ -540,29 +536,29 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
                   }
                 }}
               >
-                <SelectTrigger size="sm" aria-label={gt("Thread git actions")}>
+                <SelectTrigger size="sm" aria-label={gt`Thread git actions`}>
                   <SelectValue>
                     {mixedGitWorkflow
-                      ? gt("Mixed", { $context: "values differ across targets" })
+                      ? gt({ context: "values differ across targets" })`Mixed`
                       : settings.gitChangeRequestWorkflow === "direct-push"
-                        ? gt("Direct push")
-                        : gt("Pull request")}
+                        ? gt`Direct push`
+                        : gt`Pull request`}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
                   <SelectItem value="pull-request">
                     <div className="grid gap-0.5">
-                      <span className="font-medium">{gt("Pull request")}</span>
+                      <span className="font-medium">{gt`Pull request`}</span>
                       <span className="text-xs leading-4 text-muted-foreground">
-                        {gt("Commit, push, and create PR on feature refs.")}
+                        {gt`Commit, push, and create PR on feature refs.`}
                       </span>
                     </div>
                   </SelectItem>
                   <SelectItem value="direct-push">
                     <div className="grid gap-0.5">
-                      <span className="font-medium">{gt("Direct push")}</span>
+                      <span className="font-medium">{gt`Direct push`}</span>
                       <span className="text-xs leading-4 text-muted-foreground">
-                        {gt("Commit and push only; no create-PR actions.")}
+                        {gt`Commit and push only; no create-PR actions.`}
                       </span>
                     </div>
                   </SelectItem>

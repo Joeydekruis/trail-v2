@@ -40,6 +40,7 @@ docs/design/
 ```
 
 Rules:
+
 - Folder name = stable slug (`^[a-z0-9]+(-[a-z0-9]+)*$`). File name = stable slug of the page or variant. Renaming a slug is a deliberate operation (see `rename`), never a side effect of a save.
 - One manifest per folder, so two folders never conflict on the same file. No committed global index. Trail derives the index from the manifests.
 - A component exists once, in `components/`. Pages reference it via `covers`; they do not carry their own copy of the design.
@@ -60,8 +61,22 @@ Rules:
       "kind": "screen",
       "covers": ["components/data-table", "components/filter-bar"],
       "versions": [
-        { "n": 1, "commit": "a1b2c3d", "hash": "sha256:...", "note": "first pass", "at": "2026-11-25T10:00:00Z", "by": "claude" },
-        { "n": 2, "commit": "e4f5a6b", "hash": "sha256:...", "note": "denser rows", "at": "2026-11-26T09:30:00Z", "by": "claude" }
+        {
+          "n": 1,
+          "commit": "a1b2c3d",
+          "hash": "sha256:...",
+          "note": "first pass",
+          "at": "2026-11-25T10:00:00Z",
+          "by": "claude"
+        },
+        {
+          "n": 2,
+          "commit": "e4f5a6b",
+          "hash": "sha256:...",
+          "note": "denser rows",
+          "at": "2026-11-26T09:30:00Z",
+          "by": "claude"
+        }
       ],
       "links": { "issues": [42], "prs": [51] }
     }
@@ -89,6 +104,7 @@ Input: project, folder, pages `[{ page, title, kind, covers, html, note }]`, opt
 8. Return `{ changed: [{ folder, page, n, commit }], unchanged: [...] }`.
 
 Implementation notes (verify against T3 code first):
+
 - Do not touch the user's working checkout. Use a short-lived worktree off the default branch, or git plumbing, via `GitWorkflowService` / `GitVcsDriver`. Remove it afterwards.
 - Serialize saves per project (a queue). On a rejected push: fetch, replay the design files onto the new head (paths are isolated, so this is trivial), push again. Retry a few times, then fail visibly.
 - Writes by hand in the repo are allowed. The next save treats the file's current hash as the parent. If the on-disk hash differs from the manifest's last version, record an extra version with `by: "manual"` before adding the new one.
@@ -97,13 +113,13 @@ Implementation notes (verify against T3 code first):
 
 **A. MCP tools (agents and chat).** New Trail MCP service. Follow the pattern of the existing agent MCP in T3 (`mcp/WorktreeMcpService.ts`) and keep it in our own package.
 
-| Tool | Purpose |
-|---|---|
-| `save_design` | Input as above. Only changed pages need to be sent. Returns changed/unchanged. |
-| `list_designs` | Folders and pages with current version, kind, covers, linked issues. |
-| `get_design` | Page content (or path and hash) at `current` or a given version `n`. |
+| Tool                   | Purpose                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `save_design`          | Input as above. Only changed pages need to be sent. Returns changed/unchanged.                      |
+| `list_designs`         | Folders and pages with current version, kind, covers, linked issues.                                |
+| `get_design`           | Page content (or path and hash) at `current` or a given version `n`.                                |
 | `get_design_for_issue` | Pages linked to an issue, plus the components they cover. This is what an implementing agent calls. |
-| `rename_design` | Deliberate slug rename (moves files, updates `covers`, keeps history by recording the old slug). |
+| `rename_design`        | Deliberate slug rename (moves files, updates `covers`, keeps history by recording the old slug).    |
 
 Tool description must tell the model: split an export into one page per screen/template/component sheet; reuse existing slugs (call `list_designs` first); send only changed pages; put new components in `components/`; do not invent a folder when one exists.
 

@@ -1,5 +1,5 @@
 import type { EnvironmentId, IssueListEntry, IssueListResult } from "@t3tools/contracts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   countOpenIssuesFromListAnswers,
@@ -18,7 +18,7 @@ const entry = (key: string): IssueListEntry =>
     title: key,
     labels: [],
     updatedAt: "2020-01-01T00:00:00.000Z",
-  }) as IssueListEntry;
+  }) as unknown as IssueListEntry;
 
 const answer = (overrides: Partial<IssueListResult> = {}): IssueListResult =>
   ({

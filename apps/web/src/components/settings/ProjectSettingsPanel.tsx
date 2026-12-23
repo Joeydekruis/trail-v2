@@ -718,7 +718,7 @@ function ProjectDetail({
             </>
           ) : null}
         </SettingsSection>
-        <SettingsSection id="project-appearance" title={gt("Appearance")}>
+        <SettingsSection id="project-appearance" title={gt`Appearance`}>
           <TrailProjectThemeSettingsRow />
         </SettingsSection>
         <ProjectDefaultsSettings category="project" />

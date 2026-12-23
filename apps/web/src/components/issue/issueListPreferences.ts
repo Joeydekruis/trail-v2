@@ -15,6 +15,9 @@ import {
  * search into one type for `navigate`, and sharing the pull-request page's key names would widen
  * its own literal unions with this page's values.
  */
+const IssueListOrderSchema = Schema.Literals(["created", "name"]);
+type IssueListOrder = typeof IssueListOrderSchema.Type;
+
 export interface IssueListPreferences {
   readonly who: IssueInvolvement;
   readonly status: IssueListState;
@@ -25,7 +28,7 @@ export interface IssueListPreferences {
   /** `label`, `assignee` and `order` for the same reason: the pull-request page has `labels` and `sort`. */
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
-  readonly order?: "created" | undefined;
+  readonly order?: IssueListOrder | undefined;
 }
 
 const DEFAULT_ISSUE_LIST_PREFERENCES = {
@@ -53,7 +56,7 @@ export const IssueListPreferencesSchema = Schema.Struct({
   q: Schema.optional(BoundedPreference),
   label: Schema.optional(Schema.Array(BoundedPreference).check(Schema.isMaxLength(LABELS_MAX))),
   assignee: Schema.optional(BoundedPreference),
-  order: Schema.optional(Schema.Literal("created")),
+  order: Schema.optional(IssueListOrderSchema),
 });
 const decodePreferences = Schema.decodeUnknownOption(IssueListPreferencesSchema);
 
@@ -72,7 +75,7 @@ export function issueListPreferences(search: {
   readonly q?: string | undefined;
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
-  readonly order?: "created" | undefined;
+  readonly order?: IssueListOrder | undefined;
 }): IssueListPreferences {
   const host = search.host ? boundIssueFilterText(search.host) : "";
   const q = search.q ? boundIssueFilterText(search.q) : "";

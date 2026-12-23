@@ -57,13 +57,18 @@ export class DesignService extends Context.Service<
   }
 >()("t3/trail/design/DesignService") {}
 
-const decodeFolderManifest = Schema.decodeUnknownEffect(Schema.fromJsonString(DesignFolderManifest));
+const decodeFolderManifest = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(DesignFolderManifest),
+);
 const decodePageManifest = Schema.decodeUnknownEffect(DesignPageManifest);
 
 const fail = (code: DesignFailure["code"], message: string) =>
   Effect.fail(new DesignFailure({ code, message }));
 
 const shortSha = (sha: string) => (sha.length > 7 ? sha.slice(0, 7) : sha);
+
+const gitRepoPath = (worktreePath: string, absolute: string, path: Path.Path) =>
+  path.relative(worktreePath, absolute).replaceAll("\\", "/");
 
 const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -97,8 +102,10 @@ const make = Effect.gen(function* () {
 
   const designRoot = (workspaceRoot: string) => path.join(workspaceRoot, TRAIL_DESIGN_ROOT);
   const folderDir = (root: string, folder: string) => path.join(designRoot(root), folder);
-  const manifestPath = (root: string, folder: string) => path.join(folderDir(root, folder), "design.json");
-  const htmlPath = (root: string, folder: string, file: string) => path.join(folderDir(root, folder), file);
+  const manifestPath = (root: string, folder: string) =>
+    path.join(folderDir(root, folder), "design.json");
+  const htmlPath = (root: string, folder: string, file: string) =>
+    path.join(folderDir(root, folder), file);
 
   const gitObjectPath = (folder: string, file: string) =>
     [TRAIL_DESIGN_ROOT, folder, file].join("/");
@@ -138,10 +145,7 @@ const make = Effect.gen(function* () {
     requestedVersion: number | undefined,
   ) {
     const current = currentVersion(page);
-    if (
-      requestedVersion === undefined ||
-      (current !== undefined && versionEntry.n === current.n)
-    ) {
+    if (requestedVersion === undefined || (current !== undefined && versionEntry.n === current.n)) {
       const absolute = htmlPath(workspaceRoot, folder, file);
       if (yield* fileSystem.exists(absolute)) {
         return yield* fileSystem.readFileString(absolute);
@@ -360,11 +364,12 @@ const make = Effect.gen(function* () {
       const created = yield* gitWorkflow
         .createWorktree({ cwd: workspaceRoot, refName, path: worktreePath })
         .pipe(
-          Effect.mapError((error) =>
-            new DesignFailure({
-              code: "save_failed",
-              message: `Could not create design worktree: ${error.message ?? String(error)}`,
-            }),
+          Effect.mapError(
+            (error) =>
+              new DesignFailure({
+                code: "save_failed",
+                message: `Could not create design worktree: ${error.message ?? String(error)}`,
+              }),
           ),
         );
       const cleanup = gitWorkflow.removeWorktree({
@@ -422,9 +427,9 @@ const make = Effect.gen(function* () {
         const existing =
           rawExisting === undefined
             ? undefined
-            : yield* decodePageManifest(rawExisting).pipe(Effect.option).pipe(
-                Effect.map(Option.getOrUndefined),
-              );
+            : yield* decodePageManifest(rawExisting)
+                .pipe(Effect.option)
+                .pipe(Effect.map(Option.getOrUndefined));
 
         if (existing !== undefined && pageHashMatchesFile(existing, entry.html)) {
           unchanged.push(entry.page);
@@ -447,7 +452,7 @@ const make = Effect.gen(function* () {
         const hash = contentHashFromString(entry.html);
         yield* fileSystem.makeDirectory(path.dirname(absoluteHtml), { recursive: true });
         yield* fileSystem.writeFileString(absoluteHtml, entry.html);
-        stagedPaths.push(path.relative(worktreePath, absoluteHtml));
+        stagedPaths.push(gitRepoPath(worktreePath, absoluteHtml, path));
 
         const updated = applySavePage({
           existing: pageExisting,
@@ -456,7 +461,7 @@ const make = Effect.gen(function* () {
           hash,
           at,
           by: author,
-          issue: input.issue,
+          ...(input.issue === undefined ? {} : { issue: input.issue }),
         });
         manifest = { ...manifest, pages: { ...manifest.pages, [entry.page]: updated } };
         changed.push({
@@ -471,11 +476,13 @@ const make = Effect.gen(function* () {
 
       const manifestAbs = manifestPath(worktreePath, input.folder);
       yield* writeJson(manifestAbs, manifest);
-      const manifestRel = path.relative(worktreePath, manifestAbs);
+      const manifestRel = gitRepoPath(worktreePath, manifestAbs, path);
       stagedPaths.push(manifestRel);
 
       const note =
-        input.note ?? input.pages[0]?.note ?? `update ${changed.map((page) => page.page).join(", ")}`;
+        input.note ??
+        input.pages[0]?.note ??
+        `update ${changed.map((page) => page.page).join(", ")}`;
       const commit = yield* git
         .commit(worktreePath, `design(${input.folder}): ${note}`, "", {
           stage: { filePaths: stagedPaths, unverified: true },
@@ -526,11 +533,12 @@ const make = Effect.gen(function* () {
         }
         yield* git.pullCurrentBranch(worktreePath).pipe(Effect.ignore);
         yield* git.pushCurrentBranch(worktreePath, defaultBranch).pipe(
-          Effect.mapError((error) =>
-            new DesignFailure({
-              code: "save_failed",
-              message: `Push rejected after retry: ${error.message ?? String(error)}`,
-            }),
+          Effect.mapError(
+            (error) =>
+              new DesignFailure({
+                code: "save_failed",
+                message: `Push rejected after retry: ${error.message ?? String(error)}`,
+              }),
           ),
         );
       }
@@ -564,7 +572,10 @@ const make = Effect.gen(function* () {
             ...manifest,
             pages: {
               ...rest,
-              [input.newPage]: { ...(yield* decodePageManifest(moved)), file: defaultPageFile(input.newPage) },
+              [input.newPage]: {
+                ...(yield* decodePageManifest(moved)),
+                file: defaultPageFile(input.newPage),
+              },
             },
           };
           const manifestAbs = manifestPath(worktreePath, input.folder);
@@ -577,17 +588,21 @@ const make = Effect.gen(function* () {
               {
                 stage: {
                   filePaths: [
-                    path.relative(worktreePath, oldPath),
-                    path.relative(worktreePath, newPath),
-                    path.relative(worktreePath, manifestAbs),
+                    gitRepoPath(worktreePath, oldPath, path),
+                    gitRepoPath(worktreePath, newPath, path),
+                    gitRepoPath(worktreePath, manifestAbs, path),
                   ].filter(Boolean),
                   unverified: true,
                 },
               },
             )
             .pipe(
-              Effect.mapError((error) =>
-                new DesignFailure({ code: "rename_failed", message: error.message ?? String(error) }),
+              Effect.mapError(
+                (error) =>
+                  new DesignFailure({
+                    code: "rename_failed",
+                    message: error.message ?? String(error),
+                  }),
               ),
             );
           yield* git.pushCurrentBranch(worktreePath, defaultBranch).pipe(Effect.ignore);
@@ -601,7 +616,21 @@ const make = Effect.gen(function* () {
       );
     });
 
-  return DesignService.of({ save, list, get, getForIssue, rename });
+  const asFailure = (error: { readonly _tag?: string; readonly message?: string }) =>
+    error instanceof DesignFailure
+      ? error
+      : new DesignFailure({
+          code: "save_failed",
+          message: error.message ?? String(error),
+        });
+
+  return DesignService.of({
+    save: (input) => save(input).pipe(Effect.mapError(asFailure)),
+    list: (projectId) => list(projectId).pipe(Effect.mapError(asFailure)),
+    get: (input) => get(input).pipe(Effect.mapError(asFailure)),
+    getForIssue: (input) => getForIssue(input).pipe(Effect.mapError(asFailure)),
+    rename: (input) => rename(input).pipe(Effect.mapError(asFailure)),
+  });
 });
 
 export const layer = Layer.effect(DesignService, make);

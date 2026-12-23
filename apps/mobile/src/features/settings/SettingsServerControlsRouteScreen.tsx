@@ -590,7 +590,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                 </SettingsSection>
                 <SettingsSection
-                  title={gt("Thread git actions")}
+                  title={gt`Thread git actions`}
                   footer={managed("gitChangeRequestWorkflow")}
                   trailing={
                     pendingWrites === 0 && isMixed("gitChangeRequestWorkflow") ? (

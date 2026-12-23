@@ -8,8 +8,6 @@ describe("validateDesignHtml", () => {
   });
 
   it("accepts standalone documents", () => {
-    expect(
-      validateDesignHtml("<!DOCTYPE html><html><head></head><body></body></html>"),
-    ).toBeNull();
+    expect(validateDesignHtml("<!DOCTYPE html><html><head></head><body></body></html>")).toBeNull();
   });
 });

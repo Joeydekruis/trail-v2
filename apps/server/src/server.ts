@@ -527,7 +527,6 @@ const layerIssueService = Layer.merge(IssueService.layer, IssueTrackerConnection
 // One instance serves MCP link calls and refreshes snapshots on thread events.
 const layerThreadIssueService = ThreadIssueService.layer;
 
-
 const layerGitManager = GitManager.layer.pipe(
   Layer.provide(Layer.merge(ProjectionStoreV2.layer, ProjectStore.layer)),
   Layer.provide(layerPullRequestService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
@@ -726,6 +725,8 @@ const layerOrchestrationV2Runtime = RuntimeLayer.layerProduction.pipe(
       Layer.provide(RuntimeLayer.layerProjectService),
     ),
   ),
+  // TRAIL-PATCH: FeedbackService reads issues when the Chrome extension submits a batch.
+  Layer.provide(layerIssueService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
 );
 
 const layerOrchestrationApplication = Layer.merge(

@@ -134,7 +134,7 @@ export async function trailSendIssueDraftTurn(input: {
   };
 
   const bootstrap: NonNullable<StartThreadTurnInput["bootstrap"]> =
-    baseBranchForWorktree === null
+    baseBranchForWorktree == null
       ? { createThread }
       : {
           createThread,

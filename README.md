@@ -20,12 +20,12 @@ TRAIL branding applies to the fork’s product name and shell; most of the stack
 
 Trail would not exist without **[T3 Code](https://github.com/pingdotgg/t3code)**.
 
-| Resource | Link |
-| --- | --- |
-| Upstream repository | [https://github.com/pingdotgg/t3code](https://github.com/pingdotgg/t3code) |
-| Upstream releases | [https://github.com/pingdotgg/t3code/releases](https://github.com/pingdotgg/t3code/releases) |
-| Product site | [https://t3.codes](https://t3.codes) |
-| Maintainers | [T3 Tools Inc.](https://github.com/pingdotgg) — the T3 Code team (Theo and contributors) |
+| Resource            | Link                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| Upstream repository | [https://github.com/pingdotgg/t3code](https://github.com/pingdotgg/t3code)                   |
+| Upstream releases   | [https://github.com/pingdotgg/t3code/releases](https://github.com/pingdotgg/t3code/releases) |
+| Product site        | [https://t3.codes](https://t3.codes)                                                         |
+| Maintainers         | [T3 Tools Inc.](https://github.com/pingdotgg) — the T3 Code team (Theo and contributors)     |
 
 **What comes from T3 Code (thank you):** the WebSocket server and orchestration model, provider adapters, checkpointing and git integration, the web and Electron desktop clients, mobile app source, shared packages under `apps/` and `packages/`, user documentation under [docs/user/](./docs/user/), and the MIT-licensed codebase (see [LICENSE](./LICENSE)).
 
@@ -40,7 +40,7 @@ Trail would not exist without **[T3 Code](https://github.com/pingdotgg/t3code)**
 | **Board**        | Five columns from `status:*` labels; issue drawer; drag to change status         |
 | **Dashboard**    | Latest threads, board activity, snapshot — mostly aggregation over existing data |
 | **Files**        | `docs/` in the repo, with T3’s file preview where possible                       |
-| **Design**       | Claude Design → `docs/design/` via MCP (`trail_save_design`); `/design` preview |
+| **Design**       | Claude Design → `docs/design/` via MCP (`trail_save_design`); `/design` preview  |
 | **Project rail** | Switch projects with per-project accent color (optional after board v1)          |
 
 Everything else in the stack — threads, worktrees, diffs, PRs, subagents, terminal — stays T3’s.

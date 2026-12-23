@@ -13,7 +13,10 @@ export type TrailIssueCreateTarget = {
 /** One scope the signed-in account may file into for the board's project. */
 export function resolveTrailIssueCreateTarget(params: {
   readonly project: { readonly environmentId: EnvironmentId; readonly projectId: ProjectId } | null;
-  readonly scopes: ReadonlyArray<{ readonly environmentId: EnvironmentId; readonly input: IssueScopeRef }>;
+  readonly scopes: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly input: IssueScopeRef;
+  }>;
   readonly trackers: ReadonlyArray<IssueTrackerSummary>;
   readonly host?: string | undefined;
 }): TrailIssueCreateTarget | null {

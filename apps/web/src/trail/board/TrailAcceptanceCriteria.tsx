@@ -13,7 +13,7 @@ export function TrailAcceptanceCriteria({ body }: { readonly body: string | null
   if (section === null || section.items.length === 0) return null;
 
   return (
-    <PullRequestSection title={gt("Acceptance criteria")} keepMounted>
+    <PullRequestSection title={gt`Acceptance criteria`} keepMounted>
       <ul className="flex flex-col gap-1.5 px-4 pb-3">
         {section.items.map((item) => (
           <li

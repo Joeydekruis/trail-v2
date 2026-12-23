@@ -9,6 +9,7 @@ import {
   issueTrackerKey,
   createIssuePageRereader,
   type HeldIssuePage,
+  type IssueDisplaySort,
 } from "@t3tools/client-runtime/issue-list";
 import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trackers";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
@@ -18,7 +19,6 @@ import type {
   IssueInvolvement,
   IssueListCursors,
   IssueListInput,
-  IssueListSort,
   IssueListState,
   IssueTrackerKind,
   IssueTrackerSummary,
@@ -29,6 +29,7 @@ import {
   ArrowDownUpIcon,
   AtSignIcon,
   CalendarArrowDownIcon,
+  CaseSensitiveIcon,
   CircleCheckIcon,
   ClockIcon,
   LayersIcon,
@@ -178,7 +179,8 @@ const SORT_OPTIONS = [
     label: msg({ context: "sort order" })`Newest`,
     Icon: CalendarArrowDownIcon,
   },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListSort>>>;
+  { value: "name", label: msg({ context: "sort order" })`Name`, Icon: CaseSensitiveIcon },
+] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueDisplaySort>>>;
 
 const PAGE_SIZE = 50;
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -246,6 +248,7 @@ function IssuesListPage() {
   const navigate = useNavigate({ from: "/issues" });
   const search = useSearch({ from: "/_chat/issues" });
   const issuesIm = resolveIssuesIm(search);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- persist list/board mode in local storage
   useEffect(() => {
     syncStoredIssuesIm(issuesIm);
   }, [issuesIm]);
@@ -278,7 +281,8 @@ function IssuesListPage() {
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
     ...(search.label?.length ? { labels: search.label } : {}),
     ...(search.assignee ? { assignee: search.assignee } : {}),
-    ...(search.order ? { sort: search.order } : {}),
+    // Name is applied to the loaded rows. Trackers only accept a date sort.
+    ...(search.order === "created" ? { sort: "created" as const } : {}),
   };
   const everyProjectHidden =
     filterProjects.length > 0 &&
@@ -782,7 +786,7 @@ function IssuesListPage() {
                   {index > 0 ? <Separator /> : null}
                   <IssueRow
                     entry={row}
-                    selected={row === panelListEntry}
+                    selected={rightPanelState.isOpen && row === panelListEntry}
                     showScope={showScope}
                     showTracker={showTracker}
                     {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
@@ -847,8 +851,8 @@ function IssuesListPage() {
   });
   const boardBody: ReactNode = !issuesSupported ? (
     <PullRequestsUnavailableState
-      title={gt("Issues unavailable")}
-      error={gt("Update this environment's T3 Code server to browse issues.")}
+      title={gt`Issues unavailable`}
+      error={gt`Update this environment's T3 Code server to browse issues.`}
     />
   ) : noneAnswered && list.isPending ? (
     <PullRequestListGhost />
@@ -884,7 +888,7 @@ function IssuesListPage() {
     <IssuesKanbanEmptyTrackers />
   ) : (
     <IssuesKanbanPanel
-      rows={allIssueRows}
+      rows={boardWork.withOptimisticMoves(allIssueRows)}
       search={search}
       updateSearch={updateSearch}
       work={boardWork}
@@ -980,7 +984,7 @@ function IssuesListPage() {
                   value={search.order ?? "updated"}
                   options={resolveFilterOptions(SORT_OPTIONS, resolve)}
                   onChange={(order) =>
-                    updateSearch({ order: order === "created" ? "created" : undefined })
+                    updateSearch({ order: order === "updated" ? undefined : order })
                   }
                 />
                 <IssueFiltersMenu

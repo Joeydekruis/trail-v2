@@ -61,7 +61,7 @@ export function LabsSettingsPanel() {
         <DeleteOldToolCallsRow />
       </SettingsSection>
       {/* TRAIL-PATCH: Tencil install guidance in Labs (Joeydekruis/trail-v2) */}
-      <SettingsSection title={gt("Tencil")}>
+      <SettingsSection title={gt`Tencil`}>
         <TencilRow />
       </SettingsSection>
     </SettingsPageContainer>
@@ -74,9 +74,7 @@ function TencilRow() {
   return (
     <SettingsRow
       {...searchableSetting("tencil")}
-      description={gt(
-        "In your app, run npx tencil once (Node 22+). It pairs with this app and adds a review overlay; press C on your dev site to point and prompt. tencil.dev has the full guide. T3 Code never installs Tencil.",
-      )}
+      description={gt`In your app, run npx tencil once (Node 22+). It pairs with this app and adds a review overlay; press C on your dev site to point and prompt. tencil.dev has the full guide. T3 Code never installs Tencil.`}
       control={
         <Button
           size="sm"

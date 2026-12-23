@@ -1,5 +1,7 @@
 import * as Schema from "effect/Schema";
 
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+
 import {
   readIssueListPreferences,
   type IssueListPreferences,
@@ -52,12 +54,18 @@ type IssuesNavSearchPatch = IssueListPreferences & {
   readonly im?: IssuesIm | undefined;
   /** @deprecated use `im` */
   readonly view?: "board" | undefined;
+  readonly selectedEnvironmentId?: EnvironmentId | undefined;
+  readonly selectedProjectId?: ProjectId | undefined;
+  readonly selectedHost?: string | undefined;
+  readonly tracker?: string | undefined;
+  readonly scope?: string | undefined;
+  readonly key?: string | undefined;
 };
 
 /** List preferences plus the remembered list/board mode for sidebar and palette links. */
 export function issuesNavSearch(
   patch: Partial<IssuesNavSearchPatch> = {},
-): IssueListPreferences & { readonly im: IssuesIm } {
+): IssuesNavSearchPatch & { readonly im: IssuesIm } {
   const im = resolveIssuesIm(patch);
   const { view: _view, ...rest } = patch;
   return {

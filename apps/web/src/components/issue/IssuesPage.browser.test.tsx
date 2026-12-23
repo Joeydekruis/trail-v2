@@ -39,18 +39,46 @@ const state = vi.hoisted(() => ({
       }) => Atom.Atom<AsyncResult.AsyncResult<IssueDetail, Error>>)
     | null,
   search: null as Record<string, string> | null,
+  searchListeners: new Set<() => void>(),
   listError: null as string | null,
   reload: vi.fn(),
 }));
+{
+  let currentSearch = state.search;
+  Object.defineProperty(state, "search", {
+    configurable: true,
+    enumerable: true,
+    get: () => currentSearch,
+    set: (value: Record<string, string> | null) => {
+      currentSearch = value;
+      for (const listener of state.searchListeners) listener();
+    },
+  });
+}
 const environmentId = EnvironmentId.make("env-1");
 const answers = Atom.make<ReadonlyArray<readonly [EnvironmentId, IssueListResult]>>([]);
 const connections = Atom.make<ReadonlyArray<Partial<WorkspaceEnvironment>>>([]);
 
-vi.mock(import("@tanstack/react-router"), async (original) => ({
-  ...(await original()),
-  useNavigate: (() => state.navigate) as never,
-  useSearch: (() => state.search ?? selectedIssue) as never,
-}));
+vi.mock(import("@tanstack/react-router"), async (original) => {
+  const { useSyncExternalStore } = await import("react");
+  return {
+    ...(await original()),
+    useNavigate: (() => state.navigate) as never,
+    useSearch: (() => {
+      useSyncExternalStore(
+        (listener) => {
+          state.searchListeners.add(listener);
+          return () => {
+            state.searchListeners.delete(listener);
+          };
+        },
+        () => state.search,
+        () => state.search,
+      );
+      return state.search ?? selectedIssue;
+    }) as never,
+  };
+});
 vi.mock(import("~/state/server"), async (original) => {
   const { Atom } = await import("effect/reactivity");
   return {

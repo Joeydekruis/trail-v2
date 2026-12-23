@@ -1,8 +1,5 @@
 import { refreshTheme } from "~/hooks/useTheme";
-import {
-  THEME_APPEARANCE_MODE_STORAGE_KEY,
-  THEME_HALVES_STORAGE_KEY,
-} from "~/themePalette";
+import { THEME_APPEARANCE_MODE_STORAGE_KEY, THEME_HALVES_STORAGE_KEY } from "~/themePalette";
 
 const STORAGE_KEY = "t3code:theme";
 const TRAIL_DEFAULT_BOOTSTRAP_KEY = "t3code:trail-default-theme:v1";

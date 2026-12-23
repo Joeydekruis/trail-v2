@@ -1,4 +1,4 @@
-import { ProjectId } from "@t3tools/contracts";
+import { GitCommandError, ProjectId } from "@t3tools/contracts";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -46,7 +46,15 @@ const layerSave = (workspaceRoot: string) =>
     Layer.provide(
       Layer.mock(GitWorkflowService.GitWorkflowService)({
         repositoryRoot: () => Effect.succeed(workspaceRoot),
-        resolvePrimaryRemoteName: () => Effect.fail(new Error("no remote")),
+        resolvePrimaryRemoteName: () =>
+          Effect.fail(
+            new GitCommandError({
+              operation: "DesignService.save.test",
+              command: "git remote",
+              cwd: workspaceRoot,
+              detail: "no remote",
+            }),
+          ),
         currentBranch: () => Effect.succeed("main"),
         createWorktree: (input) => Effect.succeed({ worktree: { path: input.cwd } } as never),
         removeWorktree: () => Effect.void,
@@ -56,8 +64,10 @@ const layerSave = (workspaceRoot: string) =>
     Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 
-const withSaveLayer = (root: string) => <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-  effect.pipe(Effect.provide(layerSave(root)));
+const withSaveLayer =
+  (root: string) =>
+  <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(Effect.provide(layerSave(root)));
 
 const layerLiveTest = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
 
@@ -90,8 +100,14 @@ it.live("DesignService.save commits new pages and skips unchanged saves", () =>
       assert.strictEqual(first.changed.length, 1);
       assert.strictEqual(first.changed[0]?.page, "desktop");
       assert.strictEqual(first.unchanged.length, 0);
-      assert.strictEqual(yield* fileSystem.exists(`${root}/docs/design/homepage/desktop.html`), true);
-      assert.strictEqual(yield* fileSystem.exists(`${root}/docs/design/homepage/design.json`), true);
+      assert.strictEqual(
+        yield* fileSystem.exists(`${root}/docs/design/homepage/desktop.html`),
+        true,
+      );
+      assert.strictEqual(
+        yield* fileSystem.exists(`${root}/docs/design/homepage/design.json`),
+        true,
+      );
 
       const second = yield* withSaveLayer(root)(
         Effect.gen(function* () {
@@ -139,7 +155,9 @@ it.live("DesignService.save records manual drift before a new agent version", ()
           const design = yield* DesignService.DesignService;
           return yield* design.save({
             ...base,
-            pages: [{ ...base.pages[0]!, html: "<!DOCTYPE html><html><body>agent v2</body></html>" }],
+            pages: [
+              { ...base.pages[0]!, html: "<!DOCTYPE html><html><body>agent v2</body></html>" },
+            ],
           });
         }),
       );

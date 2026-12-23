@@ -45,7 +45,7 @@ export const issuesSearchFromUrl = (raw: Record<string, unknown>): IssuesSearch 
   q: bounded(raw.q),
   label: labels(raw.label),
   assignee: bounded(raw.assignee),
-  order: raw.order === "created" ? "created" : undefined,
+  order: raw.order === "created" || raw.order === "name" ? raw.order : undefined,
   selectedEnvironmentId: bounded(raw.selectedEnvironmentId) as EnvironmentId | undefined,
   selectedProjectId: bounded(raw.selectedProjectId) as ProjectId | undefined,
   selectedHost: bounded(raw.selectedHost),

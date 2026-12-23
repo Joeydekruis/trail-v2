@@ -1,6 +1,10 @@
 import { submitFeedbackBatch } from "./api.js";
 import { debugLog } from "./debug.js";
-import { defaultLocalTrailOrigin, refreshSessionFromCookies, registerPairingToken } from "./localTrail.js";
+import {
+  defaultLocalTrailOrigin,
+  refreshSessionFromCookies,
+  registerPairingToken,
+} from "./localTrail.js";
 import { startSessionCookieWatch } from "./sessionSync.js";
 import { readSettings } from "./storage.js";
 import type { PendingComment } from "./types.js";
@@ -94,7 +98,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return;
     }
     if (
-      (message?.type === "trail-feedback:submit-tab" || message?.type === "trail-feedback:submit-current") &&
+      (message?.type === "trail-feedback:submit-tab" ||
+        message?.type === "trail-feedback:submit-current") &&
       (message.tabId !== undefined || sender.tab?.id !== undefined)
     ) {
       const tabId = (message.tabId as number | undefined) ?? sender.tab?.id;
@@ -117,10 +122,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         pendingByTab.delete(tabId);
         sendResponse({ ok: true, result });
       } catch (error) {
-        void debugLog(
-          "Submit error",
-          error instanceof Error ? error.message : String(error),
-        );
+        void debugLog("Submit error", error instanceof Error ? error.message : String(error));
         sendResponse({
           ok: false,
           error: error instanceof Error ? error.message : "Submit failed.",

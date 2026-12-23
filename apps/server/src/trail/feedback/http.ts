@@ -1,4 +1,8 @@
-import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope, AuthStandardClientScopes } from "@t3tools/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  AuthOrchestrationReadScope,
+  AuthStandardClientScopes,
+} from "@t3tools/contracts";
 import * as EnvironmentAuth from "../../auth/EnvironmentAuth.ts";
 import {
   failEnvironmentAuthInvalid,
@@ -66,7 +70,8 @@ const badRequest = HttpServerResponse.json(
 const UPLOAD_LIMITS = Multipart.limitsServices({
   maxParts: TRAIL_FEEDBACK_MAX_ANNOTATIONS + 4,
   maxFileSize: TRAIL_FEEDBACK_MAX_SCREENSHOT_BYTES,
-  maxTotalSize: TRAIL_FEEDBACK_MAX_SCREENSHOT_BYTES * TRAIL_FEEDBACK_MAX_ANNOTATIONS + MANIFEST_MAX_BYTES,
+  maxTotalSize:
+    TRAIL_FEEDBACK_MAX_SCREENSHOT_BYTES * TRAIL_FEEDBACK_MAX_ANNOTATIONS + MANIFEST_MAX_BYTES,
   fieldMimeTypes: ["application/json", "text/plain"],
 });
 
@@ -120,7 +125,9 @@ const readSubmission = Effect.gen(function* () {
   return { manifest: manifest.value, screenshots };
 });
 
-const authenticate = (scope: typeof AuthOrchestrationOperateScope | typeof AuthOrchestrationReadScope) =>
+const authenticate = (
+  scope: typeof AuthOrchestrationOperateScope | typeof AuthOrchestrationReadScope,
+) =>
   Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest;
     const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
@@ -172,10 +179,7 @@ const submitHandler = Effect.gen(function* () {
   const result = yield* feedback.submit(submission.manifest, submission.screenshots);
   const body = yield* encodeResult(result);
   return HttpServerResponse.jsonUnsafe(body, { status: 202, headers: NO_STORE });
-}).pipe(
-  Effect.catchTags({ TrailFeedbackAccessError: errorResponse }),
-  Effect.scoped,
-);
+}).pipe(Effect.catchTags({ TrailFeedbackAccessError: errorResponse }), Effect.scoped);
 
 const loopbackRequestHostname = (request: HttpServerRequest.HttpServerRequest) => {
   const url = new URL(request.url, "http://trail.local");
@@ -196,7 +200,7 @@ const loopbackServerUrl = (request: HttpServerRequest.HttpServerRequest) => {
 const localBootstrapHandler = Effect.gen(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   if (!isLoopbackHost(loopbackRequestHostname(request))) {
-    return HttpServerResponse.json(
+    return yield* HttpServerResponse.json(
       { reason: "rejected", message: "Loopback only." },
       { status: 403, headers: NO_STORE },
     );

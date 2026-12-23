@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { trailDesignDeepSelection, trailDesignSearchFromUrl } from "./trailDesignRoute.logic";
 
@@ -8,6 +8,9 @@ describe("trailDesignRoute", () => {
       folder: "home",
       page: "desktop",
     });
-    expect(trailDesignDeepSelection({ folder: "a", page: "b" })).toEqual({ folder: "a", page: "b" });
+    expect(trailDesignDeepSelection({ folder: "a", page: "b" })).toEqual({
+      folder: "a",
+      page: "b",
+    });
   });
 });

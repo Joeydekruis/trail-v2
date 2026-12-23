@@ -48,9 +48,13 @@ import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
 import { ProjectionStoreV2 } from "../../orchestration-v2/ProjectionStore.ts";
 import { ProjectStoreV2 } from "../../orchestration-v2/ProjectStore.ts";
 import * as ThreadIssueService from "../../orchestration-v2/ThreadIssueService.ts";
+import * as ThreadLaunch from "../../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadMessageIntake from "../../orchestration-v2/ThreadMessageIntake.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
+import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
+import * as ProjectService from "../../project/ProjectService.ts";
+import * as ServerSettings from "../../serverSettings.ts";
 import { resolveFeedbackThreadLaunch } from "./feedbackThreadLaunch.ts";
 
 export interface FeedbackScreenshotUpload {
@@ -82,6 +86,12 @@ const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const documents = yield* DocumentText.DocumentText;
   const random = yield* SecureRandom.SecureRandom;
+  const issues = yield* IssueService.IssueService;
+  const threadIssues = yield* ThreadIssueService.ThreadIssueService;
+  const projects = yield* ProjectService.ProjectService;
+  const settings = yield* ServerSettings.ServerSettingsService;
+  const providers = yield* ProviderRegistry.ProviderRegistry;
+  const launches = yield* ThreadLaunch.ThreadLaunchService;
 
   const commandId = Effect.fnUntraced(function* (label: string) {
     return CommandId.make(`server:trail-feedback:${label}:${yield* random.uuidV4()}`);
@@ -91,15 +101,18 @@ const make = Effect.gen(function* () {
     Effect.gen(function* () {
       const info = yield* fileSystem.stat(upload.path);
       const file = yield* fileSystem.open(upload.path, { flag: "r" });
-      const header = yield* file.readAlloc(GUEST_UPLOAD_HEADER_BYTES).pipe(
-        Effect.map((chunk) => (chunk._tag === "Some" ? chunk.value : new Uint8Array())),
-      );
+      const header = yield* file
+        .readAlloc(GUEST_UPLOAD_HEADER_BYTES)
+        .pipe(Effect.map((chunk) => (chunk._tag === "Some" ? chunk.value : new Uint8Array())));
       return {
         ...upload,
         sizeBytes: Number(info.size),
         header,
       } satisfies InspectedGuestUpload;
-    }).pipe(Effect.scoped, Effect.mapError(() => uploadFailed));
+    }).pipe(
+      Effect.scoped,
+      Effect.mapError(() => uploadFailed),
+    );
 
   const storeScreenshots = Effect.fn("FeedbackService.storeScreenshots")(function* (
     threadId: ThreadId,
@@ -152,8 +165,14 @@ const make = Effect.gen(function* () {
       Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })),
     );
 
-  const buildTurn = (manifest: TrailFeedbackSubmitManifest, pickedAt: string, screenshots: Map<string, ChatImageAttachment>) => {
-    const annotations = manifest.annotations.map((wire) => wireAnnotationToPreviewPayload(wire, pickedAt));
+  const buildTurn = (
+    manifest: TrailFeedbackSubmitManifest,
+    pickedAt: string,
+    screenshots: Map<string, ChatImageAttachment>,
+  ) => {
+    const annotations = manifest.annotations.map((wire) =>
+      wireAnnotationToPreviewPayload(wire, pickedAt),
+    );
     return buildFeedbackTurnPayload({ manifest, annotations, screenshotAttachments: screenshots });
   };
 
@@ -188,37 +207,37 @@ const make = Effect.gen(function* () {
     return messageId;
   });
 
-  const launchThreadWithFeedback = Effect.fn("FeedbackService.launchThreadWithFeedback")(function* (
-    input: {
+  const launchThreadWithFeedback = Effect.fn("FeedbackService.launchThreadWithFeedback")(
+    function* (input: {
       readonly projectId: ProjectId;
       readonly title: string;
       readonly manifest: TrailFeedbackSubmitManifest;
       readonly screenshots: ReadonlyArray<FeedbackScreenshotUpload>;
-    },
-  ) {
-    const launchDefaults = yield* resolveFeedbackThreadLaunch(input.projectId);
-    const launchCommandId = yield* commandId("launch");
-    const launched = yield* ThreadMessageIntake.launchThread({
-      commandId: launchCommandId,
-      projectId: input.projectId,
-      title: input.title,
-      titleRenamed: true,
-      generateTitle: false,
-      modelSelection: launchDefaults.modelSelection,
-      runtimeMode: launchDefaults.runtimeMode,
-      interactionMode: launchDefaults.interactionMode,
-      workspaceStrategy: launchDefaults.workspaceStrategy,
-      createdBy: "user",
-      creationSource: "server",
-    }).pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })));
+    }) {
+      const launchDefaults = yield* resolveFeedbackThreadLaunch(input.projectId);
+      const launchCommandId = yield* commandId("launch");
+      const launched = yield* ThreadMessageIntake.launchThread({
+        commandId: launchCommandId,
+        projectId: input.projectId,
+        title: input.title,
+        titleRenamed: true,
+        generateTitle: false,
+        modelSelection: launchDefaults.modelSelection,
+        runtimeMode: launchDefaults.runtimeMode,
+        interactionMode: launchDefaults.interactionMode,
+        workspaceStrategy: launchDefaults.workspaceStrategy,
+        createdBy: "user",
+        creationSource: "server",
+      }).pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })));
 
-    const messageId = yield* dispatchTurn({
-      threadId: launched.threadId,
-      manifest: input.manifest,
-      screenshots: input.screenshots,
-    });
-    return { threadId: launched.threadId, messageId, createdThread: true as const };
-  });
+      const messageId = yield* dispatchTurn({
+        threadId: launched.threadId,
+        manifest: input.manifest,
+        screenshots: input.screenshots,
+      });
+      return { threadId: launched.threadId, messageId, createdThread: true as const };
+    },
+  );
 
   const continueOnIssue = Effect.fn("FeedbackService.continueOnIssue")(function* (input: {
     readonly issueKey: ThreadIssueKey;
@@ -231,10 +250,9 @@ const make = Effect.gen(function* () {
       readonly issue: NonNullable<TrailFeedbackSubmitResult["issue"]>;
     };
   }) {
-    const threadIssues = yield* ThreadIssueService.ThreadIssueService;
-    const linked = yield* threadIssues.linkedThreads(input.issueKey).pipe(
-      Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })),
-    );
+    const linked = yield* threadIssues
+      .linkedThreads(input.issueKey)
+      .pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })));
     const existing = linked.threads.find((thread) => !thread.settled && thread.archivedAt === null);
     if (existing !== undefined) {
       yield* ensureThreadExists(existing.id);
@@ -323,10 +341,11 @@ const make = Effect.gen(function* () {
             message: "A thread is required to carry preview attachments.",
           });
         }
-        const issues = yield* IssueService.IssueService;
-        const scope = yield* issues.projectScope(destination.projectId).pipe(
-          Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })),
-        );
+        const scope = yield* issues
+          .projectScope(destination.projectId)
+          .pipe(
+            Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })),
+          );
         const issueBody = buildFeedbackIssueBody({
           annotations: manifest.annotations,
           intro: manifest.intro,
@@ -339,7 +358,9 @@ const make = Effect.gen(function* () {
             labels: destination.labels ?? [],
             assignees: [],
           })
-          .pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })));
+          .pipe(
+            Effect.mapError(() => new TrailFeedbackAccessError({ reason: "issue_unavailable" })),
+          );
         const trailIssue = {
           key: created.key,
           displayKey: created.displayKey,
@@ -388,13 +409,11 @@ const make = Effect.gen(function* () {
   const getContext = (query: TrailFeedbackContextQuery) =>
     Effect.gen(function* () {
       const projects = yield* projectStore
-        .listShells(
-          query.projectId === undefined ? undefined : { projectIds: [query.projectId] },
-        )
+        .listShells(query.projectId === undefined ? undefined : { projectIds: [query.projectId] })
         .pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })));
-      const snapshot = yield* (yield* threadManagement
+      const snapshot = yield* yield* threadManagement
         .readShellSnapshot({ location: "active" })
-        .pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" }))));
+        .pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })));
       const activeThreads = snapshot.threads.filter(
         (thread) => thread.deletedAt === null && thread.archivedAt === null,
       );
@@ -417,16 +436,15 @@ const make = Effect.gen(function* () {
         }
       }
 
-      let issueEntries: IssueListEntry[] = [];
+      let issueEntries: ReadonlyArray<IssueListEntry> = [];
       if (query.projectId !== undefined) {
-        const listed = yield* Effect.gen(function* () {
-          const issueService = yield* IssueService.IssueService;
-          return yield* issueService.list({
+        const listed = yield* issues
+          .list({
             state: "open",
             projectId: query.projectId,
             limit: 40,
-          });
-        }).pipe(Effect.orElseSucceed(() => ({ entries: [] })));
+          })
+          .pipe(Effect.orElseSucceed(() => ({ entries: [] })));
         issueEntries = listed.entries;
       }
 
@@ -450,14 +468,16 @@ const make = Effect.gen(function* () {
         suggestedThreadId,
         suggestedProjectId,
       };
-    });
+    }).pipe(Effect.mapError(() => new TrailFeedbackAccessError({ reason: "rejected" })));
 
   const submit = (
     manifest: TrailFeedbackSubmitManifest,
     screenshots: ReadonlyArray<FeedbackScreenshotUpload>,
   ) =>
     Effect.gen(function* () {
-      const hasContent = manifest.annotations.some((annotation) => annotation.comment.trim() !== "");
+      const hasContent = manifest.annotations.some(
+        (annotation) => annotation.comment.trim() !== "",
+      );
       if (!hasContent) {
         return yield* new TrailFeedbackAccessError({ reason: "empty" });
       }
@@ -468,7 +488,21 @@ const make = Effect.gen(function* () {
       ),
     );
 
-  return FeedbackService.of({ getContext, submit });
+  const provideSubmit = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.provideService(DocumentText.DocumentText, documents),
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(ServerConfig.ServerConfig, config),
+      Effect.provideService(ProjectService.ProjectService, projects),
+      Effect.provideService(ServerSettings.ServerSettingsService, settings),
+      Effect.provideService(ProviderRegistry.ProviderRegistry, providers),
+      Effect.provideService(ThreadLaunch.ThreadLaunchService, launches),
+    );
+
+  return FeedbackService.of({
+    getContext,
+    submit: (manifest, screenshots) => provideSubmit(submit(manifest, screenshots)),
+  });
 });
 
 export const layer = Layer.effect(FeedbackService, make);

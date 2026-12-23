@@ -18,7 +18,7 @@ export function TrailComingSoonPage({
   return (
     <SidebarInset className="h-dvh">
       <WorkspacePageHeader electron={isElectron}>
-        <WorkspaceBreadcrumb ariaLabel={gt("Page breadcrumb", { $context: "Trail stub page" })}>
+        <WorkspaceBreadcrumb ariaLabel={gt({ context: "Trail stub page" })`Page breadcrumb`}>
           <WorkspaceBreadcrumbItem current>{title}</WorkspaceBreadcrumbItem>
         </WorkspaceBreadcrumb>
       </WorkspacePageHeader>

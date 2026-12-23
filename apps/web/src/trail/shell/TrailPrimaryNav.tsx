@@ -27,10 +27,10 @@ export function TrailPrimaryNav() {
   const active = resolveTrailPrimaryNav(pathname);
 
   const labels: Record<TrailPrimaryNavId, string> = {
-    dashboard: gt("Dashboard", { $context: "Trail primary nav" }),
-    chat: gt("Chat", { $context: "Trail primary nav" }),
-    board: gt("Board", { $context: "Trail primary nav" }),
-    files: gt("Files", { $context: "Trail primary nav" }),
+    dashboard: gt({ context: "Trail primary nav" })`Dashboard`,
+    chat: gt({ context: "Trail primary nav" })`Chat`,
+    board: gt({ context: "Trail primary nav" })`Board`,
+    files: gt({ context: "Trail primary nav" })`Files`,
   };
 
   const go = (id: TrailPrimaryNavId) => {
@@ -52,7 +52,7 @@ export function TrailPrimaryNav() {
 
   return (
     <nav
-      aria-label={gt("Primary", { $context: "Trail primary navigation" })}
+      aria-label={gt({ context: "Trail primary navigation" })`Primary`}
       data-trail-primary-nav=""
     >
       {NAV_ITEMS.map((item) => {

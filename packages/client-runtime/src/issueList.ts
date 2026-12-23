@@ -231,8 +231,15 @@ export function continueIssuePage(
   };
 }
 
-/** Newest first by the date the trackers were asked to sort on, so merged rows keep that order. */
-export function issueOrder(sort: IssueListSort) {
+export type IssueDisplaySort = IssueListSort | "name";
+
+/** Newest first for a date. `name` is A–Z by title; no tracker sorts that way. */
+export function issueOrder(sort: IssueDisplaySort) {
+  if (sort === "name") {
+    return (left: IssueListEntry, right: IssueListEntry) =>
+      left.title.localeCompare(right.title, undefined, { numeric: true, sensitivity: "base" }) ||
+      left.displayKey.localeCompare(right.displayKey, undefined, { numeric: true });
+  }
   const date = (issue: IssueListEntry) =>
     Date.parse(sort === "created" ? issue.createdAt : issue.updatedAt);
   return (left: IssueListEntry, right: IssueListEntry) => date(right) - date(left);
@@ -245,7 +252,7 @@ export function groupIssues(
   held: ReadonlyMap<EnvironmentId, HeldIssuePage>,
   query: string,
   projects: ReadonlyArray<EnvironmentProject>,
-  sort: IssueListSort = "updated",
+  sort: IssueDisplaySort = "updated",
 ) {
   const byTracker = new Map<
     string,

@@ -34,7 +34,9 @@ export const TrailFeedbackNewIssueDestination = Schema.Struct({
   projectId: ProjectId,
   title: TrimmedNonEmptyString.check(Schema.isMaxLength(1024)),
   labels: Schema.optional(
-    Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(200))).check(Schema.isMaxLength(20)),
+    Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(200))).check(
+      Schema.isMaxLength(20),
+    ),
   ),
   /** When false, only the tracker issue is created; the default is to start a linked thread. */
   startThread: Schema.optional(Schema.Boolean),

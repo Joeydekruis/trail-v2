@@ -20,7 +20,7 @@ const group = (
       projectId: member.projectId,
     })),
     memberProjects: members,
-  }) as SidebarProjectSnapshot;
+  }) as unknown as SidebarProjectSnapshot;
 
 describe("trail project scope", () => {
   const groups = [

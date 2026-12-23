@@ -1,7 +1,7 @@
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { IssueTemplate, IssueTrackerKind } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -20,10 +20,15 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "~/components/ui/select";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
 import { toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
 import { issueEnvironment } from "~/state/issues";
 import { useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -125,8 +130,14 @@ function useNewIssueFormState(open: boolean) {
 }
 
 export function TrailNewIssueButton(props: {
-  readonly project: { readonly environmentId: TrailIssueCreateTarget["environmentId"]; readonly projectId: TrailIssueCreateTarget["scope"]["projectId"] } | null;
-  readonly scopes: ReadonlyArray<{ readonly environmentId: TrailIssueCreateTarget["environmentId"]; readonly input: TrailIssueCreateTarget["scope"] }>;
+  readonly project: {
+    readonly environmentId: TrailIssueCreateTarget["environmentId"];
+    readonly projectId: TrailIssueCreateTarget["scope"]["projectId"];
+  } | null;
+  readonly scopes: ReadonlyArray<{
+    readonly environmentId: TrailIssueCreateTarget["environmentId"];
+    readonly input: TrailIssueCreateTarget["scope"];
+  }>;
   readonly trackers: ReadonlyArray<import("@t3tools/contracts").IssueTrackerSummary>;
   readonly host?: string | undefined;
   readonly onListRefresh: () => void;
@@ -155,6 +166,7 @@ function TrailNewIssueDialog({
   readonly startIssueWork?: TrailIssueWorkActions["startIssueWork"];
 }) {
   const gt = useGT();
+  const m = useMessages();
   const [open, setOpen] = useState(false);
   const form = useNewIssueFormState(open);
   const [pending, setPending] = useState(false);
@@ -188,7 +200,7 @@ function TrailNewIssueDialog({
   const submit = async () => {
     const title = form.title.trim();
     if (title.length === 0) {
-      setSubmitError(gt("Title is required."));
+      setSubmitError(gt`Title is required.`);
       return;
     }
     setSubmitError(null);
@@ -248,100 +260,114 @@ function TrailNewIssueDialog({
   };
 
   return (
-  <>
-    <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-      <PlusIcon aria-hidden className="size-4" />
-      <T context="create issue on board">New issue</T>
-    </Button>
-    <Dialog open={open} onOpenChange={(next) => (pending ? undefined : setOpen(next))}>
-      <DialogPopup className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            <T context="create issue on board">New issue</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>File an issue on the tracker for this project. It appears on the board with status Todo.</T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel className="flex flex-col gap-3">
-          {templates.length > 0 ? (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <PlusIcon aria-hidden className="size-4" />
+        <T context="create issue on board">New issue</T>
+      </Button>
+      <Dialog open={open} onOpenChange={(next) => (pending ? undefined : setOpen(next))}>
+        <DialogPopup className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              <T context="create issue on board">New issue</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T>
+                File an issue on the tracker for this project. It appears on the board with status
+                Todo.
+              </T>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel className="flex flex-col gap-3">
+            {templates.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="trail-new-issue-template">
+                  <T>Template</T>
+                </Label>
+                <Select value={form.templateKey} onValueChange={onTemplateChange}>
+                  <SelectTrigger id="trail-new-issue-template" className="w-full">
+                    <SelectValue placeholder={gt`Choose a template`} />
+                  </SelectTrigger>
+                  <SelectPopup>
+                    {blankAllowed ? (
+                      <SelectItem value={BLANK_TEMPLATE_KEY}>
+                        <T>Blank issue</T>
+                      </SelectItem>
+                    ) : null}
+                    {templates.map((template) => (
+                      <SelectItem key={template.key} value={template.key}>
+                        {template.name}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
+              </div>
+            ) : null}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="trail-new-issue-template">
-                <T>Template</T>
+              <Label htmlFor="trail-new-issue-title">
+                <T>Title</T>
               </Label>
-              <Select value={form.templateKey} onValueChange={onTemplateChange}>
-                <SelectTrigger id="trail-new-issue-template" className="w-full">
-                  <SelectValue placeholder={gt("Choose a template")} />
-                </SelectTrigger>
-                <SelectPopup>
-                  {blankAllowed ? (
-                    <SelectItem value={BLANK_TEMPLATE_KEY}>
-                      <T>Blank issue</T>
-                    </SelectItem>
-                  ) : null}
-                  {templates.map((template) => (
-                    <SelectItem key={template.key} value={template.key}>
-                      {template.name}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
-            </div>
-          ) : null}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="trail-new-issue-title">
-              <T>Title</T>
-            </Label>
-            <Input
-              id="trail-new-issue-title"
-              data-slot="dialog-action"
-              value={form.title}
-              onChange={(event) => form.setTitle(event.target.value)}
-              placeholder={gt("Short summary")}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.metaKey || event.ctrlKey) return;
-                event.preventDefault();
-                void submit();
-              }}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="trail-new-issue-body">
-              <T>Description</T>
-            </Label>
-            <Textarea
-              id="trail-new-issue-body"
-              rows={6}
-              value={form.body}
-              onChange={(event) => form.setBody(event.target.value)}
-              placeholder={gt("Optional details")}
-            />
-          </div>
-          {startIssueWork ? (
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={form.startAfterCreate}
-                onCheckedChange={(checked) => form.setStartAfterCreate(checked === true)}
+              <Input
+                id="trail-new-issue-title"
+                data-slot="dialog-action"
+                value={form.title}
+                onChange={(event) => form.setTitle(event.target.value)}
+                placeholder={gt`Short summary`}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.metaKey || event.ctrlKey) return;
+                  event.preventDefault();
+                  void submit();
+                }}
               />
-              <span>
-                <T context="start agent on issue">Start task</T>
-                <span className="text-muted-foreground"> — </span>
-                <T context="after creating issue">after creating</T>
-              </span>
-            </label>
-          ) : null}
-          {submitError ? <p className="text-destructive text-xs">{submitError}</p> : null}
-        </DialogPanel>
-        <DialogFooter>
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)} disabled={pending}>
-            <T>Cancel</T>
-          </Button>
-          <Button type="button" size="sm" onClick={() => void submit()} disabled={pending || form.title.trim().length === 0}>
-            {pending ? gt("Creating…") : gt("Create", { $context: "verb, button" })}
-          </Button>
-        </DialogFooter>
-      </DialogPopup>
-    </Dialog>
-  </>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="trail-new-issue-body">
+                <T>Description</T>
+              </Label>
+              <Textarea
+                id="trail-new-issue-body"
+                rows={6}
+                value={form.body}
+                onChange={(event) => form.setBody(event.target.value)}
+                placeholder={gt`Optional details`}
+              />
+            </div>
+            {startIssueWork ? (
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={form.startAfterCreate}
+                  onCheckedChange={(checked) => form.setStartAfterCreate(checked === true)}
+                />
+                <span>
+                  <T context="start agent on issue">Start task</T>
+                  <span className="text-muted-foreground"> — </span>
+                  <T context="after creating issue">after creating</T>
+                </span>
+              </label>
+            ) : null}
+            {submitError ? <p className="text-destructive text-xs">{submitError}</p> : null}
+          </DialogPanel>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+            >
+              <T>Cancel</T>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void submit()}
+              disabled={pending || form.title.trim().length === 0}
+            >
+              {pending ? gt`Creating…` : gt({ context: "verb, button" })`Create`}
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
+    </>
   );
 }

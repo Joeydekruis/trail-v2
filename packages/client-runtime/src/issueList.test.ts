@@ -302,4 +302,26 @@ describe("groupIssues", () => {
     expect(group!.rows.map((row) => row.title)).toEqual(["Issue 5", "Issue 1"]);
     expect(issueFilterScopes(held, []).map((offered) => offered.input.scope)).toEqual([scope]);
   });
+
+  it("sorts a name order A–Z by title", () => {
+    const held = holdIssuePages(
+      [
+        [
+          environmentId,
+          answer({
+            trackers: [github],
+            entries: [
+              entry({ key: "10", title: "Same", updatedAt: "2026-10-04T00:00:00.000Z" }),
+              entry({ key: "2", title: "Same", updatedAt: "2026-10-03T00:00:00.000Z" }),
+              entry({ key: "3", title: "zebra", updatedAt: "2026-10-02T00:00:00.000Z" }),
+              entry({ key: "4", title: "Anchor", updatedAt: "2026-10-01T00:00:00.000Z" }),
+            ],
+          }),
+        ],
+      ],
+      new Map(),
+    );
+    const [group] = groupIssues(held, "", [], "name");
+    expect(group!.rows.map((row) => row.displayKey)).toEqual(["#4", "#2", "#10", "#3"]);
+  });
 });

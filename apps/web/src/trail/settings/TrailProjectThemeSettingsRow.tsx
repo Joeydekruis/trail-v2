@@ -2,7 +2,13 @@ import { BUILT_IN_THEMES } from "@t3tools/shared/themePalettes";
 import { useGT } from "gt-react";
 import { useMemo } from "react";
 
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "~/components/ui/select";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { useCustomThemes } from "~/hooks/useCustomThemes";
 import { useEnvironmentThemeDefinitions } from "~/hooks/useEnvironmentTheme";
 import {
@@ -48,7 +54,8 @@ export function TrailProjectThemeSettingsRow() {
   }, [customThemes, environmentThemes]);
 
   const projectThemeId =
-    typeof settings.trailAppearanceThemeId === "string" && settings.trailAppearanceThemeId.length > 0
+    typeof settings.trailAppearanceThemeId === "string" &&
+    settings.trailAppearanceThemeId.length > 0
       ? settings.trailAppearanceThemeId
       : null;
   const selectValue = projectThemeId ?? INHERIT_VALUE;
@@ -75,13 +82,13 @@ export function TrailProjectThemeSettingsRow() {
       settingKeys={["trailAppearanceThemeId"]}
       mixed={mixed}
       id="trail-project-theme"
-      title={gt("Theme")}
-      description={gt("Colors for this project. Switching projects can switch the theme.")}
+      title={gt`Theme`}
+      description={gt`Colors for this project. Switching projects can switch the theme.`}
       resetAction={
         hasProjectOverride ? (
           <SettingResetButton
-            ariaLabel={gt("Use global theme for this project")}
-            tooltip={gt("Use global theme")}
+            ariaLabel={gt`Use global theme for this project`}
+            tooltip={gt`Use global theme`}
             onClick={resetOverride}
           />
         ) : null
@@ -102,14 +109,13 @@ export function TrailProjectThemeSettingsRow() {
           <SelectTrigger size="sm" className={SETTINGS_PICKER_TRIGGER_CLASSNAME}>
             <SelectValue>
               {selectValue === INHERIT_VALUE
-                ? gt("Global default")
-                : (themeOptions.find((option) => option.id === selectValue)?.label ??
-                  selectValue)}
+                ? gt`Global default`
+                : (themeOptions.find((option) => option.id === selectValue)?.label ?? selectValue)}
             </SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
             <SelectItem hideIndicator value={INHERIT_VALUE}>
-              {gt("Global default")}
+              {gt`Global default`}
             </SelectItem>
             {themeOptions.map((option) => (
               <SelectItem hideIndicator key={option.id} value={option.id}>

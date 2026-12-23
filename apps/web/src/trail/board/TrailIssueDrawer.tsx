@@ -72,7 +72,7 @@ export function TrailIssueDrawer({
       >
         <SheetHeader className="text-left">
           <SheetTitle>
-            {listEntry?.displayKey ?? selection?.key ?? gt("Issue")}
+            {listEntry?.displayKey ?? selection?.key ?? gt`Issue`}
             {listEntry?.title ? (
               <span className="mt-0.5 block truncate text-sm font-normal text-muted-foreground">
                 {listEntry.title}

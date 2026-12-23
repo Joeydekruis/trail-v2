@@ -21,7 +21,9 @@ function scope(input: Partial<IssueScopeRef> & Pick<IssueScopeRef, "scope">): Is
   };
 }
 
-function tracker(overrides: Partial<IssueTrackerSummary> & Pick<IssueTrackerSummary, "host">): IssueTrackerSummary {
+function tracker(
+  overrides: Partial<IssueTrackerSummary> & Pick<IssueTrackerSummary, "host">,
+): IssueTrackerSummary {
   const capabilities = {
     create: true,
     edit: true,
@@ -77,10 +79,7 @@ describe("resolveTrailIssueCreateTarget", () => {
           { environmentId, input: github },
           { environmentId, input: gitea },
         ],
-        trackers: [
-          tracker({ host: "github.com" }),
-          tracker({ host: "git.example.com" }),
-        ],
+        trackers: [tracker({ host: "github.com" }), tracker({ host: "git.example.com" })],
         host: "git.example.com",
       }),
     ).toEqual({ environmentId, scope: gitea });

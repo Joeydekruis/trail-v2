@@ -405,7 +405,10 @@ export function createMobileThemeVariables(
     "--color-primary": c.messageAction,
     "--color-prominent-action": themeColorToNativeColor(prominentAction[0]),
     "--color-prominent-action-foreground": themeColorToNativeColor(prominentAction[1]),
-    "--color-primary-foreground": c.messageActionForeground,
+    "--color-primary-foreground": themeColorWithContrast(
+      c.messageActionForeground,
+      c.messageAction,
+    ),
     "--color-primary-text": themeColorWithContrast(c.messageAction, textSurfaces),
     "--color-primary-shadow": "#000000",
     "--color-secondary": c.secondary,
@@ -497,7 +500,7 @@ export function getMobileThemeVariables(
       ? appearance === "light"
         ? colors.toolbarControlHover
         : colors.sidebarRowActive
-      : themeId === "t3-chat"
+      : themeId === "t3-chat" || themeId === "t3-code"
         ? appearance === "light"
           ? colors.toolbarControl
           : colors.surface

@@ -5,7 +5,13 @@ import { FileTextIcon, PaletteIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../../components/ui/empty";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../components/ui/select";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
 import { RefreshIcon } from "../../components/ui/refresh-icon";
 import { Button } from "../../components/ui/button";
 import { SidebarInset } from "../../components/ui/sidebar";
@@ -22,10 +28,7 @@ import { openTrailChatFile } from "../chat/trailChatFileTabsStore";
 import { useTrailScopedProject } from "../useTrailScopedProject";
 
 import { fetchTrailDesignList, fetchTrailDesignPage } from "./trailDesignApi";
-import {
-  filterDesignCatalog,
-  type TrailDesignCatalogFilter,
-} from "./trailDesignCatalog.logic";
+import { filterDesignCatalog, type TrailDesignCatalogFilter } from "./trailDesignCatalog.logic";
 import { designPageSummary, designUsedByForSelection } from "./trailDesignCovers.logic";
 import { TrailDesignPreview } from "./TrailDesignPreview";
 import { trailDesignDeepSelection } from "./trailDesignRoute.logic";
@@ -118,11 +121,19 @@ export function TrailDesignPage() {
       });
   }, [projectId, selection, version]);
 
-  const contentArea = workspaceAreaProps("design", 1, gt("Design", { $context: "Trail design library" }));
+  const contentArea = workspaceAreaProps(
+    "design",
+    1,
+    gt({ context: "Trail design library" })`Design`,
+  );
   const pageSummary =
-    state.tag === "ready" && selection !== null ? designPageSummary(state.folders, selection) : null;
+    state.tag === "ready" && selection !== null
+      ? designPageSummary(state.folders, selection)
+      : null;
   const usedBy =
-    state.tag === "ready" && selection !== null ? designUsedByForSelection(state.folders, selection) : [];
+    state.tag === "ready" && selection !== null
+      ? designUsedByForSelection(state.folders, selection)
+      : [];
   const catalogFolders =
     state.tag === "ready" ? filterDesignCatalog(state.folders, catalogFilter) : [];
 
@@ -183,7 +194,9 @@ export function TrailDesignPage() {
                 <T>Select a project</T>
               </EmptyTitle>
               <EmptyDescription>
-                <T context="Trail design library page">Choose a workspace on the rail to browse its designs.</T>
+                <T context="Trail design library page">
+                  Choose a workspace on the rail to browse its designs.
+                </T>
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -228,7 +241,9 @@ export function TrailDesignPage() {
                   className="rounded-lg border border-[color:var(--trail-border)] bg-[color:var(--trail-card)] p-3"
                 >
                   <h2 className="font-medium">{folder.title ?? folder.folder}</h2>
-                  <p className="font-mono text-2xs text-muted-foreground">docs/design/{folder.folder}</p>
+                  <p className="font-mono text-2xs text-muted-foreground">
+                    docs/design/{folder.folder}
+                  </p>
                   <ul className="mt-2 flex flex-col gap-0.5">
                     {folder.pages.map((page) => {
                       const selected =
@@ -282,7 +297,8 @@ export function TrailDesignPage() {
                           <T context="Trail design library page">Open in chat files</T>
                         </Button>
                       </div>
-                      {pageSummary.linkedIssues !== undefined && pageSummary.linkedIssues.length > 0 ? (
+                      {pageSummary.linkedIssues !== undefined &&
+                      pageSummary.linkedIssues.length > 0 ? (
                         <p className="text-muted-foreground">
                           <T context="Trail design library page">Linked issues:</T>{" "}
                           {pageSummary.linkedIssues.map((issue) => `#${issue}`).join(", ")}
@@ -302,7 +318,7 @@ export function TrailDesignPage() {
                       onValueChange={(value) => setVersion(Number(value))}
                     >
                       <SelectTrigger size="sm" className="w-full max-w-xs">
-                        <SelectValue placeholder={gt("Version")} />
+                        <SelectValue placeholder={gt`Version`} />
                       </SelectTrigger>
                       <SelectPopup>
                         {preview.detail.versions.map((entry) => (

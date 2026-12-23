@@ -456,19 +456,17 @@ export const layerProduction = Layer.mergeAll(
   layerThreadWorkspaceServiceProvided,
   layerSecretRequestsProvided,
   layerFeedbackStoreProvided,
-  GuestShareService.layer.pipe(
-    Layer.provide(Layer.merge(layerOrchestratorProvided, layerCommandOutputHubProvided)),
-  ),
+  GuestShareService.layer.pipe(Layer.provide(layerOrchestratorProvided)),
   DesignService.layer.pipe(Layer.provide(layerProjectService)),
   // TRAIL-PATCH: Chrome extension feedback batches land as composer preview annotations.
   TrailFeedbackService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
         layerOrchestratorProvided,
-        layerCommandOutputHubProvided,
-        ProjectionStore.layer,
-        ProjectStore.layer,
         layerThreadManagementProvided,
+        layerThreadLaunchProvided,
+        layerProjectService,
+        ThreadIssueService.layer.pipe(Layer.provide(layerOrchestratorProvided)),
       ),
     ),
   ),

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
-import { issueListTargets } from "./issuesSearch.logic";
+import { issueListTargets, issuesSearchFromUrl } from "./issuesSearch.logic";
+
+describe("issuesSearchFromUrl", () => {
+  it("keeps a name sort from the URL", () => {
+    expect(issuesSearchFromUrl({ order: "name" }).order).toBe("name");
+    expect(issuesSearchFromUrl({ order: "created" }).order).toBe("created");
+  });
+});
 
 describe("issueListTargets", () => {
   it("leaves hidden projects out and skips an environment with every project hidden", () => {

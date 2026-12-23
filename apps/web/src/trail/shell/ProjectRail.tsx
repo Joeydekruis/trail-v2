@@ -28,7 +28,7 @@ function ProjectRailSettingsButton() {
         render={
           <button
             type="button"
-            aria-label={gt("Settings")}
+            aria-label={gt`Settings`}
             data-trail-settings-chip=""
             onClick={() => void navigate({ to: "/settings" })}
           />
@@ -36,7 +36,7 @@ function ProjectRailSettingsButton() {
       >
         <SettingsIcon aria-hidden className="size-4 stroke-[1.5]" />
       </TooltipTrigger>
-      <TooltipPopup side="right">{gt("Settings")}</TooltipPopup>
+      <TooltipPopup side="right">{gt`Settings`}</TooltipPopup>
     </Tooltip>
   );
 }
@@ -52,7 +52,7 @@ export function ProjectRail() {
   const activeKey = scopeKeys.length === 1 ? scopeKeys[0]! : null;
 
   return (
-    <nav aria-label={gt("Projects", { $context: "Trail project rail" })} data-trail-project-rail="">
+    <nav aria-label={gt({ context: "Trail project rail" })`Projects`} data-trail-project-rail="">
       <div data-trail-project-rail-projects="">
         {groups.map((group) => {
           const accent = resolveProjectAccent(group.projectKey, accentOverrides);
@@ -96,7 +96,7 @@ export function ProjectRail() {
             render={
               <button
                 type="button"
-                aria-label={gt("Add project", { $context: "Trail project rail" })}
+                aria-label={gt({ context: "Trail project rail" })`Add project`}
                 data-trail-project-add=""
                 onClick={() => openCommandPalette({ open: "add-project" })}
               />
@@ -105,7 +105,7 @@ export function ProjectRail() {
             <PlusIcon aria-hidden className="size-4 stroke-[1.5]" />
           </TooltipTrigger>
           <TooltipPopup side="right">
-            {gt("Add project", { $context: "Trail project rail" })}
+            {gt({ context: "Trail project rail" })`Add project`}
           </TooltipPopup>
         </Tooltip>
       </div>

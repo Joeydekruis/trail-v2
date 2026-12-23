@@ -1,4 +1,4 @@
-import { pullRequestProjectKey } from "@t3tools/client-runtime/pull-request-project-filter";
+import { pullRequestProjectKey } from "~/components/pullRequest/PullRequestListFilters";
 import type { IssueListInput } from "@t3tools/contracts";
 
 import {

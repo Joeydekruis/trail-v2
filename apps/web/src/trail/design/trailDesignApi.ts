@@ -1,4 +1,8 @@
-import type { DesignForIssueResult, DesignGetResult, DesignListResult } from "@t3tools/trail-contracts";
+import type {
+  DesignForIssueResult,
+  DesignGetResult,
+  DesignListResult,
+} from "@t3tools/trail-contracts";
 import type { ProjectId } from "@t3tools/contracts";
 
 import { resolvePrimaryEnvironmentHttpUrl } from "../../environments/primary";

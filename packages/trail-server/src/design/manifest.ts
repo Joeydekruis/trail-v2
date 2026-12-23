@@ -9,10 +9,7 @@ import { contentHashFromString } from "./hash.ts";
 
 export const defaultPageFile = (pageSlug: string) => `${pageSlug}.html`;
 
-export const emptyFolderManifest = (
-  folder: string,
-  source?: string,
-): DesignFolderManifest => ({
+export const emptyFolderManifest = (folder: string, source?: string): DesignFolderManifest => ({
   schema: 1,
   folder,
   pages: {},

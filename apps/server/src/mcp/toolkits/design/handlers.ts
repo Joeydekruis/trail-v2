@@ -17,53 +17,59 @@ const resolveProjectId = (explicit: ProjectId | undefined) =>
   Effect.gen(function* () {
     if (explicit !== undefined) return explicit;
     const scope = yield* McpInvocationContext.McpInvocationContext;
-    if (scope.thread === undefined) return yield* Effect.fail(projectRequired);
+    if (scope.thread === undefined) return yield* projectRequired;
     const { projection } = yield* readThread(scope.thread.threadId).pipe(
-      Effect.mapError((error) =>
-        new DesignFailure({
-          code: "invalid_request",
-          message: error.message,
-        }),
+      Effect.mapError(
+        (error) =>
+          new DesignFailure({
+            code: "invalid_request",
+            message: error.message,
+          }),
       ),
     );
     return projection.thread.projectId;
   });
 
+const asDesignFailure = (error: DesignFailure | { readonly message: string }) =>
+  error instanceof DesignFailure
+    ? error
+    : new DesignFailure({ code: "invalid_request", message: error.message });
+
 const handlers = {
-  trail_save_design: McpToolAccess.actsAsCaller((input) =>
+  trail_save_design: McpToolAccess.writes((input) =>
     Effect.gen(function* () {
       const projectId = yield* resolveProjectId(input.projectId);
       const service = yield* DesignService.DesignService;
       return yield* service.save({ ...input, projectId });
-    }),
+    }).pipe(Effect.mapError(asDesignFailure)),
   ),
   trail_list_designs: McpToolAccess.reads((input) =>
     Effect.gen(function* () {
       const projectId = yield* resolveProjectId(input.projectId);
       const service = yield* DesignService.DesignService;
       return yield* service.list(projectId);
-    }),
+    }).pipe(Effect.mapError(asDesignFailure)),
   ),
   trail_get_design: McpToolAccess.reads((input) =>
     Effect.gen(function* () {
       const projectId = yield* resolveProjectId(input.projectId);
       const service = yield* DesignService.DesignService;
       return yield* service.get({ ...input, projectId });
-    }),
+    }).pipe(Effect.mapError(asDesignFailure)),
   ),
   trail_get_design_for_issue: McpToolAccess.reads((input) =>
     Effect.gen(function* () {
       const projectId = yield* resolveProjectId(input.projectId);
       const service = yield* DesignService.DesignService;
       return yield* service.getForIssue({ ...input, projectId });
-    }),
+    }).pipe(Effect.mapError(asDesignFailure)),
   ),
-  trail_rename_design: McpToolAccess.actsAsCaller((input) =>
+  trail_rename_design: McpToolAccess.writes((input) =>
     Effect.gen(function* () {
       const projectId = yield* resolveProjectId(input.projectId);
       const service = yield* DesignService.DesignService;
       return yield* service.rename({ ...input, projectId });
-    }),
+    }).pipe(Effect.mapError(asDesignFailure)),
   ),
 } satisfies McpToolAccess.Handlers<typeof DesignToolkit.tools>;
 

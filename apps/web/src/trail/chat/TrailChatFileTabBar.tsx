@@ -21,7 +21,7 @@ export function TrailChatFileTabBar({ threadRef }: { readonly threadRef: ScopedT
       className="flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-stretch overflow-x-auto bg-background"
       data-trail-chat-workspace-tabs=""
       role="tablist"
-      aria-label={gt("Workspace")}
+      aria-label={gt`Workspace`}
     >
       <button
         type="button"
@@ -57,7 +57,7 @@ export function TrailChatFileTabBar({ threadRef }: { readonly threadRef: ScopedT
             <button
               type="button"
               data-trail-workspace-tab-close=""
-              aria-label={gt("Close {name}", { name: label })}
+              aria-label={gt`Close ${{ name: label }}`}
               onClick={(event) => {
                 event.stopPropagation();
                 close(threadRef, tab.relativePath);

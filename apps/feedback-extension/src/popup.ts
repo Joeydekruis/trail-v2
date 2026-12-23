@@ -43,10 +43,7 @@ function setRowVisible(row: HTMLElement, visible: boolean) {
 }
 
 function updateDestinationRows(mode: FeedbackDestinationMode) {
-  setRowVisible(
-    projectRow,
-    destinationNeedsProject(mode) || destinationNeedsThread(mode),
-  );
+  setRowVisible(projectRow, destinationNeedsProject(mode) || destinationNeedsThread(mode));
   setRowVisible(threadRow, destinationNeedsThread(mode));
   setRowVisible(issueRow, mode === "issue");
   setRowVisible(newIssueRow, mode === "new_issue");
@@ -79,7 +76,10 @@ function applyContext(
   const mode = destinationMode.value as FeedbackDestinationMode;
   const projectOptions =
     mode === "thread"
-      ? [{ value: ALL_PROJECTS, label: "Alle projecten" }, ...context.projects.map((p) => ({ value: p.id, label: p.title }))]
+      ? [
+          { value: ALL_PROJECTS, label: "Alle projecten" },
+          ...context.projects.map((p) => ({ value: p.id, label: p.title })),
+        ]
       : context.projects.map((project) => ({
           value: project.id,
           label: project.title,
@@ -96,9 +96,7 @@ function applyContext(
   const threads = context.threads
     .filter(
       (thread) =>
-        !projectFilter ||
-        projectFilter === ALL_PROJECTS ||
-        thread.projectId === projectFilter,
+        !projectFilter || projectFilter === ALL_PROJECTS || thread.projectId === projectFilter,
     )
     .map((thread) => ({
       value: thread.id,
@@ -107,8 +105,7 @@ function applyContext(
           ? `${thread.title} (${context.projects.find((p) => p.id === thread.projectId)?.title ?? thread.projectId})`
           : thread.title,
     }));
-  const selectedThread =
-    settings.threadId || context.suggestedThreadId || threads[0]?.value || "";
+  const selectedThread = settings.threadId || context.suggestedThreadId || threads[0]?.value || "";
   fillSelect(threadId, threads, selectedThread);
 
   const issues = context.issues
@@ -146,10 +143,7 @@ async function refreshContext() {
     if (!status.textContent) status.textContent = "Lijsten bijgewerkt.";
   } catch (error) {
     connection.textContent = "";
-    void debugLog(
-      "refreshContext failed",
-      error instanceof Error ? error.message : String(error),
-    );
+    void debugLog("refreshContext failed", error instanceof Error ? error.message : String(error));
     status.textContent =
       error instanceof LocalTrailError
         ? error.message
@@ -228,8 +222,7 @@ void (async () => {
 document.getElementById("save")?.addEventListener("click", () => {
   void (async () => {
     const mode = destinationMode.value as FeedbackDestinationMode;
-    const storedProject =
-      projectId.value === ALL_PROJECTS ? "" : projectId.value;
+    const storedProject = projectId.value === ALL_PROJECTS ? "" : projectId.value;
     await writeSettings({
       destinationMode: mode,
       projectId: storedProject,

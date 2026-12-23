@@ -54,7 +54,7 @@ export function TrailFilesScopeBar({
           <Link
             to="/design"
             className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-foreground"
-            aria-label={gt("Design library", { $context: "Trail files sidebar" })}
+            aria-label={gt({ context: "Trail files sidebar" })`Design library`}
           >
             <PaletteIcon className="size-3.5" />
           </Link>
@@ -65,16 +65,14 @@ export function TrailFilesScopeBar({
               <button
                 type="button"
                 className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-foreground"
-                aria-label={gt("Copy folder path")}
+                aria-label={gt`Copy folder path`}
                 onClick={() => copyToClipboard(scope.pathLabel, { path: scope.pathLabel })}
               />
             }
           >
             <CopyIcon className="size-3.5" />
           </TooltipTrigger>
-          <TooltipPopup side="right">
-            {isCopied ? gt("Copied") : gt("Copy folder path")}
-          </TooltipPopup>
+          <TooltipPopup side="right">{isCopied ? gt`Copied` : gt`Copy folder path`}</TooltipPopup>
         </Tooltip>
       </div>
     </div>

@@ -23,7 +23,7 @@ export function TrailBoardAutopilotSwitch({
         checked={autopilot.enabled}
         disabled={!autopilot.canPersist}
         onCheckedChange={(checked) => autopilot.setEnabled(checked)}
-        aria-label={gt("Autopilot", { $context: "board picks up Todo automatically" })}
+        aria-label={gt({ context: "board picks up Todo automatically" })`Autopilot`}
       />
       <BotIcon aria-hidden className="size-3.5 text-muted-foreground" />
       <span>

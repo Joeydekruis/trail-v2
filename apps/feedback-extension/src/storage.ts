@@ -19,12 +19,7 @@ const DEFAULT_SETTINGS: TrailFeedbackSettings = {
 };
 
 function isDestinationMode(value: unknown): value is FeedbackDestinationMode {
-  return (
-    value === "thread" ||
-    value === "new_thread" ||
-    value === "new_issue" ||
-    value === "issue"
-  );
+  return value === "thread" || value === "new_thread" || value === "new_issue" || value === "issue";
 }
 
 export async function readSettings(): Promise<TrailFeedbackSettings> {

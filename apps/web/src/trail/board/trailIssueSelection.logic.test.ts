@@ -1,9 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
-import {
-  trailIssueSelectionFromSearch,
-  trailSelectedIssueEntry,
-} from "./trailIssueSelection.logic";
+import { trailIssueSelectionFromSearch } from "./trailIssueSelection.logic";
 
 describe("trailIssueSelectionFromSearch", () => {
   it("returns null until an issue is selected", () => {

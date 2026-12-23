@@ -1,9 +1,5 @@
 // TRAIL-PATCH: Trail is the fork default built-in (Joeydekruis/trail-v2)
-import {
-  TRAIL_DARK_THEME_COLORS,
-  TRAIL_LIGHT_THEME_COLORS,
-  TRAIL_THEME,
-} from "./trailTheme.ts";
+import { TRAIL_DARK_THEME_COLORS, TRAIL_LIGHT_THEME_COLORS, TRAIL_THEME } from "./trailTheme.ts";
 
 export { TRAIL_DARK_THEME_COLORS, TRAIL_LIGHT_THEME_COLORS, TRAIL_THEME };
 

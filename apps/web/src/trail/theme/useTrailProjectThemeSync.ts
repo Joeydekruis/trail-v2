@@ -22,7 +22,9 @@ function activeTrailProjectRef(
   if (!TRAIL_STRICT_PROJECT_SCOPE || scopeKeys.length !== 1) return null;
   const group = groups.find((entry) => entry.projectKey === scopeKeys[0]);
   const member = group?.memberProjects[0];
-  return member === undefined ? null : { environmentId: member.environmentId, projectId: member.id };
+  return member === undefined
+    ? null
+    : { environmentId: member.environmentId, projectId: member.id };
 }
 
 export function useTrailProjectThemeSync(): void {
@@ -31,36 +33,36 @@ export function useTrailProjectThemeSync(): void {
   const { environments } = useEnvironments();
 
   useEffect(() => {
-  const sync = () => {
-    const ref = activeTrailProjectRef(scopeKeys, groups);
-    if (ref === null) {
-      if (getTrailProjectThemeOverlay() !== null) {
-        clearTrailProjectThemeOverlay();
-        refreshTheme({ preservePreview: false });
+    const sync = () => {
+      const ref = activeTrailProjectRef(scopeKeys, groups);
+      if (ref === null) {
+        if (getTrailProjectThemeOverlay() !== null) {
+          clearTrailProjectThemeOverlay();
+          refreshTheme({ preservePreview: false });
+        }
+        return;
       }
-      return;
-    }
-    const environment = environments.find((entry) => entry.environmentId === ref.environmentId);
-    const settings = environment?.serverConfig?.settings;
-    const themeId =
-      settings === undefined ? null : resolveTrailProjectThemeId(settings, ref.projectId);
-    if (themeId === null) {
-      if (getTrailProjectThemeOverlay() !== null) {
-        clearTrailProjectThemeOverlay();
-        refreshTheme({ preservePreview: false });
+      const environment = environments.find((entry) => entry.environmentId === ref.environmentId);
+      const settings = environment?.serverConfig?.settings;
+      const themeId =
+        settings === undefined ? null : resolveTrailProjectThemeId(settings, ref.projectId);
+      if (themeId === null) {
+        if (getTrailProjectThemeOverlay() !== null) {
+          clearTrailProjectThemeOverlay();
+          refreshTheme({ preservePreview: false });
+        }
+        return;
       }
-      return;
-    }
-    const snapshot = getThemeSnapshot();
-    const appearance = resolveThemeAppearance(
-      snapshot.theme,
-      snapshot.systemDark,
-      snapshot.followSystem,
-      snapshot.appearanceMode,
-      snapshot.themeHalves,
-    );
-    applyTrailProjectThemeOverlay(themeId, appearance);
-  };
+      const snapshot = getThemeSnapshot();
+      const appearance = resolveThemeAppearance(
+        snapshot.theme,
+        snapshot.systemDark,
+        snapshot.followSystem,
+        snapshot.appearanceMode,
+        snapshot.themeHalves,
+      );
+      applyTrailProjectThemeOverlay(themeId, appearance);
+    };
     sync();
     return subscribeRenderedAppearance(sync);
   }, [environments, groups, scopeKeys]);

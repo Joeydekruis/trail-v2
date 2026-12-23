@@ -24,9 +24,11 @@ export function issueEntriesEqual(
   return issueEntryIdentityKey(left) === issueEntryIdentityKey(right);
 }
 
+export type MovableBoardColumn = Exclude<BoardColumnId, "done">;
+
 export function issueEntryWithColumn(
   entry: EnvironmentIssueEntry,
-  column: Extract<BoardColumnId, "todo" | "in-progress" | "review">,
+  column: MovableBoardColumn,
 ): EnvironmentIssueEntry {
   const labelNames = mergeIssueLabelsForColumn(
     entry.labels.map((label) => label.name),
@@ -34,8 +36,40 @@ export function issueEntryWithColumn(
   );
   return {
     ...entry,
-    labels: labelNames.map((name) => ({ name, color: null })),
+    labels: labelNames.map(
+      (name) => entry.labels.find((label) => label.name === name) ?? { name, color: null },
+    ),
   };
+}
+
+/** A move shown before the tracker confirms it; `baseSignature` is the row as it was before. */
+export type OptimisticColumnMove = {
+  readonly column: MovableBoardColumn;
+  readonly baseSignature: string;
+};
+
+export function issueLabelSignature(entry: EnvironmentIssueEntry): string {
+  return `${entry.state.category}\u0000${entry.labels
+    .map((label) => label.name)
+    .toSorted()
+    .join("\u0000")}`;
+}
+
+/**
+ * Shows each pending move until the row's labels change, which means a refresh has delivered
+ * the tracker's answer (or something else moved the issue), so a stale move never sticks.
+ */
+export function applyOptimisticColumnMoves(
+  rows: readonly EnvironmentIssueEntry[],
+  moves: ReadonlyMap<string, OptimisticColumnMove>,
+): readonly EnvironmentIssueEntry[] {
+  if (moves.size === 0) return rows;
+  return rows.map((row) => {
+    const move = moves.get(issueEntryIdentityKey(row));
+    return move !== undefined && move.baseSignature === issueLabelSignature(row)
+      ? issueEntryWithColumn(row, move.column)
+      : row;
+  });
 }
 
 /** Rows with `moved` already in `toColumn` for mutex / queue picks before GitHub refresh. */

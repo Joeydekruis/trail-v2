@@ -45,22 +45,23 @@ const designFailureResponse = (error: DesignFailure) =>
     },
   );
 
-const authenticate = (scope: typeof AuthOrchestrationReadScope | typeof AuthOrchestrationOperateScope) =>
+const authenticate = (
+  scope: typeof AuthOrchestrationReadScope | typeof AuthOrchestrationOperateScope,
+) =>
   Effect.gen(function* () {
+    const request = yield* HttpServerRequest.HttpServerRequest;
     const auth = yield* EnvironmentAuth.EnvironmentAuth;
-    const session = yield* auth
-      .resolveCredentials(yield* HttpServerRequest.HttpServerRequest)
-      .pipe(
-        Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
-          failEnvironmentAuthInvalid(
-            EnvironmentAuth.serverAuthCredentialReason(error),
-            EnvironmentAuth.serverAuthDpopFailureReason(error),
-          ),
+    const session = yield* auth.authenticateHttpRequest(request).pipe(
+      Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
+        failEnvironmentAuthInvalid(
+          EnvironmentAuth.serverAuthCredentialReason(error),
+          EnvironmentAuth.serverAuthDpopFailureReason(error),
         ),
-        Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
-          failEnvironmentInternal("internal_error", error),
-        ),
-      );
+      ),
+      Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
+        failEnvironmentInternal("internal_error", error),
+      ),
+    );
     const allowed =
       scope === AuthOrchestrationReadScope
         ? session.scopes.includes(AuthOrchestrationReadScope) ||
@@ -77,12 +78,10 @@ const readQuery = (required: ReadonlyArray<string>) =>
     for (const key of required) {
       const value = url.searchParams.get(key);
       if (value === null || value.length === 0) {
-        return yield* Effect.fail(
-          new DesignFailure({
-            code: "invalid_request",
-            message: `${key} is required.`,
-          }),
-        );
+        return yield* new DesignFailure({
+          code: "invalid_request",
+          message: `${key} is required.`,
+        });
       }
       record[key] = value;
     }
@@ -155,6 +154,10 @@ const forIssueHandler = Effect.gen(function* () {
 
 const listRoute = HttpRouter.add("GET", `${TRAIL_DESIGN_ROUTE_PREFIX}/list`, listHandler);
 const pageRoute = HttpRouter.add("GET", `${TRAIL_DESIGN_ROUTE_PREFIX}/page`, pageHandler);
-const forIssueRoute = HttpRouter.add("GET", `${TRAIL_DESIGN_ROUTE_PREFIX}/for-issue`, forIssueHandler);
+const forIssueRoute = HttpRouter.add(
+  "GET",
+  `${TRAIL_DESIGN_ROUTE_PREFIX}/for-issue`,
+  forIssueHandler,
+);
 
 export const layer = Layer.mergeAll(listRoute, pageRoute, forIssueRoute);

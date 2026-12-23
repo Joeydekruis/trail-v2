@@ -26,12 +26,12 @@ Persoonlijke extensie: commentaar op elke browser-tab, gestructureerd als previe
 
 ## Fouten
 
-| Melding | Actie |
-|--------|--------|
-| Geen Trail op localhost | Dev-server starten, extensie reloaden. |
-| Geen sessie | Pairing in **Chrome** op localhost, niet alleen desktop. |
+| Melding                     | Actie                                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Geen Trail op localhost     | Dev-server starten, extensie reloaden.                                                                                                    |
+| Geen sessie                 | Pairing in **Chrome** op localhost, niet alleen desktop.                                                                                  |
 | Lege project/thread-lijsten | Debug-log: `Context OK` met `projects:0` → verkeerde/leeg DB; geen `Context OK` → sessie of poort. Bij «thread»: filter «Alle projecten». |
-| Service worker status 3 | `npm run build` opnieuw, extensie **Reload**. |
+| Service worker status 3     | `npm run build` opnieuw, extensie **Reload**.                                                                                             |
 
 Poorten: web `5733` en server `13773`, elk + offset (worktrees). Zet bij twijfel de exacte pairing-URL onder **Trail-URL**.
 

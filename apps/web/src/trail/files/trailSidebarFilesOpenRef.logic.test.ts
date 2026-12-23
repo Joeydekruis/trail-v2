@@ -1,6 +1,8 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
+import type { DraftId } from "../../composerDraftStore";
 
 import { resolveTrailSidebarFilesOpenRef } from "./trailSidebarFilesOpenRef.logic";
 
@@ -21,7 +23,7 @@ describe("resolveTrailSidebarFilesOpenRef", () => {
   it("uses the draft session thread id when no server thread is active", () => {
     expect(
       resolveTrailSidebarFilesOpenRef({
-        routeTarget: { kind: "draft", draftId: "draft_1" },
+        routeTarget: { kind: "draft", draftId: "draft_1" as DraftId },
         draftSession: { environmentId, threadId },
       }),
     ).toEqual(scopeThreadRef(environmentId, threadId));
