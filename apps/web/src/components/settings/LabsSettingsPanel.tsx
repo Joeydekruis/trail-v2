@@ -39,13 +39,15 @@ import {
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { firstManagedDenial, usePrimaryManagedPolicy } from "~/state/managedPolicy";
 import { threadPopoutsSupported } from "~/threadPopoutStore";
+import { TRAIL_STRICT_PROJECT_SCOPE } from "~/trail/projectScope.logic";
 
 export function LabsSettingsPanel() {
   const gt = useGT();
   return (
     <SettingsPageContainer banner={<LabsNotice />}>
       <SettingsSection id="beta" title={gt`Beta`}>
-        <BoringSidebarRow />
+        {/* TRAIL-PATCH: chats stay a flat list; the project rail is the repository grouping. */}
+        {TRAIL_STRICT_PROJECT_SCOPE ? null : <BoringSidebarRow />}
         <ThreadGroupsRow />
         <ThreadGroupTintRow />
         <BroadcastModeRow />

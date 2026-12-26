@@ -309,6 +309,7 @@ import { buildSidebarProjectPickerEntries } from "../sidebarProjectGrouping";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
 import { issuesNavSearch } from "~/trail/issues/issuesIm.logic";
+import { TRAIL_STRICT_PROJECT_SCOPE } from "~/trail/projectScope.logic";
 import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
@@ -2029,19 +2030,22 @@ function OpenCommandPaletteDialog(props: {
 
   actionItems.push(themeEditorItem);
 
-  actionItems.push({
-    kind: "action",
-    value: "action:toggle-boring-sidebar",
-    title: boringSidebarEnabled ? gt`Turn off boring sidebar` : gt`Turn on boring sidebar`,
-    searchTerms: [
-      "toggle boring sidebar",
-      "group by project",
-      "project folders",
-      gt`Boring sidebar (group by project)`,
-    ],
-    icon: <FolderIcon className={ITEM_ICON_CLASS} />,
-    run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
-  });
+  // TRAIL-PATCH: the project rail already groups chats, so folder grouping is unused.
+  if (!TRAIL_STRICT_PROJECT_SCOPE) {
+    actionItems.push({
+      kind: "action",
+      value: "action:toggle-boring-sidebar",
+      title: boringSidebarEnabled ? gt`Turn off boring sidebar` : gt`Turn on boring sidebar`,
+      searchTerms: [
+        "toggle boring sidebar",
+        "group by project",
+        "project folders",
+        gt`Boring sidebar (group by project)`,
+      ],
+      icon: <FolderIcon className={ITEM_ICON_CLASS} />,
+      run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
+    });
+  }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

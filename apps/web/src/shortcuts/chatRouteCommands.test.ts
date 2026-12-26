@@ -33,10 +33,10 @@ function project(id: string): Project {
 
 describe("new thread commands", () => {
   it.each([
-    { mode: "normal", count: 2, command: "chat.new", picker: true },
-    { mode: "boring", count: 1, command: "chat.new", picker: false },
-    { mode: "boring", count: 2, command: "chat.newLocal", picker: false },
-  ] as const)("$mode sidebar, $count projects, $command: picker=$picker", (scenario) => {
+    { mode: "normal", count: 2, command: "chat.new", projectId: "active" },
+    { mode: "boring", count: 1, command: "chat.new", projectId: "active" },
+    { mode: "boring", count: 2, command: "chat.newLocal", projectId: "idle" },
+  ] as const)("$mode sidebar, $count projects, $command starts in $projectId", (scenario) => {
     using _settings = vi.spyOn(settings, "getClientSettings").mockReturnValue({
       ...DEFAULT_CLIENT_SETTINGS,
       boringSidebarEnabled: scenario.mode === "boring",
@@ -50,10 +50,17 @@ describe("new thread commands", () => {
     using storedProject = vi.spyOn(storage, "getLocalStorageItem").mockReturnValue("local:active");
     using openPicker = vi.spyOn(commandPalette, "openCommandPalette").mockImplementation(() => {});
     using startLocal = vi.spyOn(threadActions, "startNewThreadFromContext").mockResolvedValue(true);
+    const handleNewThread = vi.fn(async () => {});
+    using _handler = vi
+      .spyOn(newThread, "createNewThreadHandler")
+      .mockReturnValue(handleNewThread as never);
     using register = vi.spyOn(dispatcher, "registerCommands").mockReturnValue(() => {});
     const router = { state: { matches: [] } } as unknown as AnyRouter;
     using stack = new DisposableStack();
     stack.defer(installChatRouteCommands(router));
+    const previous = useUiStateStore.getState();
+    stack.defer(() => useUiStateStore.setState(previous, true));
+    useUiStateStore.setState({ sidebarProjectScopeKeys: [], sidebarExcludedEnvironmentIds: [] });
     const commands = register.mock.calls[0]![0];
     const event = {
       preventDefault: vi.fn(),
@@ -63,15 +70,18 @@ describe("new thread commands", () => {
     storedProject.mockReturnValue("local:idle");
     commands[scenario.command]!(event);
 
-    if (scenario.picker) {
-      expect(openPicker).toHaveBeenCalledWith({ open: "new-thread-in" });
+    expect(openPicker).not.toHaveBeenCalled();
+    if (scenario.command === "chat.new") {
       expect(startLocal).not.toHaveBeenCalled();
+      expect(handleNewThread).toHaveBeenCalledWith({
+        environmentId: "local",
+        projectId: scenario.projectId,
+      });
     } else {
-      expect(openPicker).not.toHaveBeenCalled();
       expect(startLocal).toHaveBeenCalledOnce();
       expect(startLocal.mock.calls[0]![0].defaultProjectRef).toEqual({
         environmentId: "local",
-        projectId: scenario.count === 1 ? "active" : "idle",
+        projectId: scenario.projectId,
       });
     }
   });

@@ -15,6 +15,7 @@ import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { writeLocalStorageValue } from "../../hooks/useLocalStorage";
 import type { MessageResolver } from "../../i18n/messages";
 import { commandLabel } from "./KeybindingsSettings.logic";
+import { TRAIL_STRICT_PROJECT_SCOPE } from "~/trail/projectScope.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 
 export type SettingsPath =
@@ -2007,7 +2008,10 @@ export function settingsForThisPlatform(
       (isElectron || item.desktopOnly !== true) &&
       (!item.releaseChannelOnly || isElectron || HOSTED_APP_CHANNEL !== null) &&
       (!item.macOnly || isMacPlatform(platform)) &&
-      (!item.windowsOnly || isWindowsPlatform(platform)),
+      (!item.windowsOnly || isWindowsPlatform(platform)) &&
+      // TRAIL-PATCH: boring sidebar grouping is unused while the project rail groups chats.
+      (!TRAIL_STRICT_PROJECT_SCOPE ||
+        (item.id !== "boring-sidebar" && item.id !== "boring-sidebar-multiline")),
   );
 }
 

@@ -45,6 +45,10 @@ import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../termina
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { useUiStateStore } from "../uiStateStore";
+import {
+  resolveTrailSidebarProjectScopeKeys,
+  TRAIL_STRICT_PROJECT_SCOPE,
+} from "../trail/projectScope.logic";
 import { type CommandHandler, registerCommands } from "./dispatcher";
 
 const CHAT_ROUTE_ID = "/_chat";
@@ -165,11 +169,19 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         const excludedEnvironmentIds = new Set(sidebarExcludedEnvironmentIds);
         const groups = readProjectGroups(excludedEnvironmentIds);
         const settings = getClientSettings();
-        const scopeKeys = resolveSidebarProjectScopeKeys({
-          groups,
-          keys: sidebarProjectScopeKeys,
-          settings: selectProjectGroupingSettings(settings),
-        });
+        const groupingSettings = selectProjectGroupingSettings(settings);
+        // TRAIL-PATCH: new thread follows the rail-scoped project, not project folders.
+        const scopeKeys = TRAIL_STRICT_PROJECT_SCOPE
+          ? resolveTrailSidebarProjectScopeKeys({
+              groups,
+              persistedKeys: sidebarProjectScopeKeys,
+              settings: groupingSettings,
+            })
+          : resolveSidebarProjectScopeKeys({
+              groups,
+              keys: sidebarProjectScopeKeys,
+              settings: groupingSettings,
+            });
         const { activeThread, activeDraftThread } = readThreadContext();
         const visibleGroups = pickableProjectGroups(groups);
         const hasEnvironmentFilter = excludedEnvironmentIds.size > 0;
@@ -178,7 +190,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
           scopedProjectGroups:
             hasEnvironmentFilter && visibleGroups.length === 1
               ? visibleGroups
-              : settings.boringSidebarEnabled
+              : !TRAIL_STRICT_PROJECT_SCOPE && settings.boringSidebarEnabled
                 ? []
                 : visibleGroups.filter((group) => scopeKeys.includes(group.projectKey)),
           viewed: activeThread ?? activeDraftThread,
