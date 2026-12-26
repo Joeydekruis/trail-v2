@@ -29,6 +29,7 @@ const unexpected = Effect.die("unexpected pin operation");
 const pinService = PinService.of({
   context: () => unexpected,
   list: () => Effect.succeed([]),
+  history: () => unexpected,
   create: () => unexpected,
   reply: () => unexpected,
   interrupt: () => Effect.fail(new TrailPinAccessError({ reason: "pin_not_found" })),

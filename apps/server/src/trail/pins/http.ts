@@ -8,6 +8,7 @@ import {
   TrailPinCreateManifest,
   TrailPinCreateResult,
   TrailPinEvent,
+  TrailPinHistoryResult,
   TrailPinListResult,
   TrailPinPatch,
   TrailPinReplyManifest,
@@ -44,6 +45,7 @@ const decodeContextQuery = Schema.decodeUnknownEffect(TrailPinContextQuery);
 const encodePin = Schema.encodeEffect(Schema.toCodecJson(TrailPinCreateResult));
 const encodeContext = Schema.encodeEffect(Schema.toCodecJson(TrailPinContextResult));
 const encodeList = Schema.encodeEffect(Schema.toCodecJson(TrailPinListResult));
+const encodeHistory = Schema.encodeEffect(Schema.toCodecJson(TrailPinHistoryResult));
 const encodeEventLine = Schema.encodeEffect(Schema.fromJsonString(TrailPinEvent));
 const encodeOnePin = Schema.encodeEffect(
   Schema.toCodecJson(Schema.Struct({ pin: TrailPinCreateResult.fields.pin })),
@@ -185,6 +187,13 @@ const handler = Effect.gen(function* () {
     const result = yield* pins.create(submission.manifest, submission.screenshot);
     const body = yield* encodePin(result);
     return HttpServerResponse.jsonUnsafe(body, { status: 202, headers: NO_STORE });
+  }
+
+  const historyMatch = path.match(new RegExp(`^${TRAIL_PINS_ROUTE_PREFIX}/([^/]+)/history$`));
+  if (request.method === "GET" && historyMatch?.[1]) {
+    yield* authenticate(AuthOrchestrationReadScope);
+    const body = yield* encodeHistory(yield* pins.history(decodeURIComponent(historyMatch[1])));
+    return HttpServerResponse.jsonUnsafe(body, { status: 200, headers: NO_STORE });
   }
 
   const messageMatch = path.match(new RegExp(`^${TRAIL_PINS_ROUTE_PREFIX}/([^/]+)/messages$`));

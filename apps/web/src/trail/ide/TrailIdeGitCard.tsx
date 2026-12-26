@@ -1,12 +1,11 @@
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { T, useGT } from "gt-react";
+import { T } from "gt-react";
 import { ChevronDownIcon, GitBranchIcon } from "lucide-react";
-import { useState } from "react";
 
 import { GitActionsControl } from "../../components/GitActionsControl";
 import { OpenInPicker } from "../../components/chat/OpenInPicker";
-import { Button } from "../../components/ui/button";
+import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popover";
 import { environmentCatalog } from "../../connection/catalog";
 import { useDiffPanelStore } from "../../diffPanelStore";
 import { shortcutLabelForCommand } from "../../keybindings";
@@ -36,8 +35,6 @@ export function TrailIdeGitCard({
   readonly repositoryChoices?: ReadonlyArray<{ readonly cwd: string; readonly label: string }>;
   readonly onRepositoryChange?: (cwd: string) => void;
 }) {
-  const gt = useGT();
-  const [open, setOpen] = useState(false);
   const { workspaceKey } = useTrailIdeWorkspace();
   const gitFiles = useTrailExplorerGitFiles({ environmentId, cwd });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -52,96 +49,95 @@ export function TrailIdeGitCard({
   );
   const insertions = status?.workingTree.insertions ?? 0;
   const deletions = status?.workingTree.deletions ?? 0;
+  const hasRepositoryChoices = repositoryChoices !== undefined && repositoryChoices.length > 1;
 
   return (
     <div
-      className="mx-3 mt-2 shrink-0 rounded-xl border border-border/70 bg-card text-sm"
+      className="mx-2 mt-1.5 flex h-8 shrink-0 items-center gap-1 rounded-lg border border-border/70 bg-card pl-1 pr-1 text-xs"
       data-trail-ide-git-card=""
     >
-      <div className="flex h-9 items-center gap-2 px-3">
-        <GitBranchIcon aria-hidden className="size-3.5 text-muted-foreground" />
-        {repositoryChoices && repositoryChoices.length > 1 && onRepositoryChange ? (
-          <select
-            aria-label={gt`Repository`}
-            className="min-w-0 flex-1 bg-transparent text-sm"
-            onChange={(event) => onRepositoryChange(event.target.value)}
-            value={cwd}
-          >
-            {repositoryChoices.map((choice) => (
-              <option key={choice.cwd} value={choice.cwd}>
-                {choice.label}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <span className="min-w-0 flex-1 truncate" dir="ltr">
-            {status?.refName ?? projectName}
+      <Popover>
+        <PopoverTrigger className="min-w-0 flex-1 text-left">
+          <span className="flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 hover:bg-muted/60">
+            <GitBranchIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate font-medium" dir="ltr">
+              {status?.refName ?? projectName}
+            </span>
+            <span className="shrink-0 font-mono text-2xs tabular-nums">
+              <span className="text-diff-addition-foreground">+{insertions}</span>{" "}
+              <span className="text-diff-deletion-foreground">−{deletions}</span>
+            </span>
+            <ChevronDownIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
           </span>
-        )}
-        <span className="shrink-0 font-mono text-xs">
-          <span className="text-diff-addition-foreground">+{insertions}</span>{" "}
-          <span className="text-diff-deletion-foreground">−{deletions}</span>
-        </span>
-        <div className="min-w-0">
-          <GitActionsControl
-            compact
-            hideMenu
-            keepCompactActions
-            owner={{ projectId, ...(threadRef ? { threadId: threadRef.threadId } : {}) }}
-            showActions
-            showChanges={false}
-            target={{ key: cwd, cwd, name: projectName }}
-            threadRef={threadRef}
-          />
-        </div>
-        <Button
-          aria-expanded={open}
-          aria-label={gt`More git actions`}
-          onClick={() => setOpen((value) => !value)}
-          size="icon-xs"
-          type="button"
-          variant="ghost"
-        >
-          <ChevronDownIcon />
-        </Button>
-      </div>
-      {open ? (
-        <div className="flex flex-col border-t border-border/60 px-1 py-1">
-          {machineLabel ? (
-            <p className="px-3 py-1.5 text-xs text-muted-foreground" dir="auto">
-              {machineLabel}
-            </p>
-          ) : null}
-          <OpenInPicker
-            availableEditors={availableEditors}
-            compact
-            displayMode="panel"
-            enableShortcut={false}
-            environmentId={environmentId}
-            openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
-              keybindings,
-              "editor.openFavorite",
-            )}
-            openInCwd={cwd}
-          />
-          <GitActionsControl
-            hidePrimary
-            onOpenChanges={() => {
-              const first = gitFiles[0]?.path;
-              if (threadRef) useDiffPanelStore.getState().selectGitScope(threadRef, "unstaged");
-              if (first && workspaceKey) openTrailIdeDiff(workspaceKey, first);
-            }}
-            owner={{ projectId, ...(threadRef ? { threadId: threadRef.threadId } : {}) }}
-            showActions
-            showChanges
-            target={{ key: cwd, cwd, name: projectName }}
-            threadRef={threadRef}
-          />
+        </PopoverTrigger>
+        <PopoverPopup align="start" className="w-72" padding="compact">
+          <div className="flex flex-col gap-1">
+            {machineLabel ? (
+              <p className="px-2 py-1 text-xs text-muted-foreground" dir="auto">
+                {machineLabel}
+              </p>
+            ) : null}
+            {hasRepositoryChoices ? (
+              <label className="flex items-center gap-2 px-2 py-1 text-xs">
+                <span className="shrink-0 text-muted-foreground">
+                  <T>Repository</T>
+                </span>
+                <select
+                  className="min-w-0 flex-1 bg-transparent text-xs"
+                  onChange={(event) => onRepositoryChange?.(event.target.value)}
+                  value={cwd}
+                >
+                  {repositoryChoices.map((choice) => (
+                    <option key={choice.cwd} value={choice.cwd}>
+                      {choice.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <OpenInPicker
+              availableEditors={availableEditors}
+              compact
+              displayMode="panel"
+              enableShortcut={false}
+              environmentId={environmentId}
+              openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+                keybindings,
+                "editor.openFavorite",
+              )}
+              openInCwd={cwd}
+            />
+            <GitActionsControl
+              hideMenu
+              hidePrimary
+              onOpenChanges={() => {
+                const first = gitFiles[0]?.path;
+                if (threadRef) useDiffPanelStore.getState().selectGitScope(threadRef, "unstaged");
+                if (first && workspaceKey) openTrailIdeDiff(workspaceKey, first);
+              }}
+              owner={{ projectId, ...(threadRef ? { threadId: threadRef.threadId } : {}) }}
+              showChanges
+              target={{ key: cwd, cwd, name: projectName }}
+              threadRef={threadRef}
+            />
+          </div>
           <p className="sr-only">
             <T>Machine, editor, actions and changes</T>
           </p>
-        </div>
-      ) : null}
+        </PopoverPopup>
+      </Popover>
+      <div className="shrink-0">
+        <GitActionsControl
+          compact
+          hideMenu
+          keepCompactActions
+          owner={{ projectId, ...(threadRef ? { threadId: threadRef.threadId } : {}) }}
+          showActions
+          showChanges={false}
+          target={{ key: cwd, cwd, name: projectName }}
+          threadRef={threadRef}
+        />
+      </div>
     </div>
   );
 }

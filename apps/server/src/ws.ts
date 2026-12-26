@@ -4819,6 +4819,7 @@ const layerWsRpc = (
               ),
             ),
           [WS_METHODS.shellOpenInEditor]: (input) => externalLauncher.launchEditor(input),
+          [WS_METHODS.shellOpenInChrome]: (input) => externalLauncher.launchChrome(input.path),
           [WS_METHODS.filesystemGetMetadata]: (input) => workspaceFileSystem.getMetadata(input),
           [WS_METHODS.filesystemBrowse]: (input) =>
             workspaceEntries.browse(input).pipe(

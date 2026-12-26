@@ -13,7 +13,7 @@ Open `chrome://extensions`, enable Developer mode, and load `apps/trail-extensio
 ## Pair
 
 1. In Trail, open **Settings → Connections** and create a pairing link.
-2. Open the Trail Pins side panel and paste the link.
+2. On the page, open Trail Pins **Settings** and paste the link into the Connect form.
 3. Click an element, type the change, and press Enter.
 
 The token stays in the extension. Approvals are answered in Trail.

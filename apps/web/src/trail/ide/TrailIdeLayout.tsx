@@ -1,27 +1,26 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { T, useGT } from "gt-react";
-import { PanelRightIcon } from "lucide-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
-import { Button } from "../../components/ui/button";
+import { usePreviewPanelInlineSize } from "../../hooks/usePreviewPanelInlineSize";
 import { SidebarInset } from "../../components/ui/sidebar";
-import { WorkspacePageHeader } from "../../components/WorkspacePageHeader";
-import { isElectron } from "../../env";
 import { useProject, useQuietThreadShell, useVisibleThreadShells } from "../../state/entities";
 import { buildThreadRouteParams, type ThreadRouteTarget } from "../../threadRoutes";
 
 import { TrailIdeChatColumn } from "./TrailIdeChatColumn";
 import { TrailIdeChatColumnProvider } from "./trailIdeChatColumnContext";
-import { TrailIdeLocalTerminalToggle } from "./TrailIdeLocalTerminalToggle";
 import { TrailIdeStage } from "./TrailIdeStage";
 import { TrailIdeTerminal } from "./TrailIdeTerminal";
-import { TrailIdeTerminalToggle } from "./TrailIdeTerminalToggle";
+import { TrailIdeTopBar } from "./TrailIdeTopBar";
 import { pickLastChatInProject } from "./trailIdeWorkspace.logic";
 import { useTrailIdeChatColumnOpen } from "./useTrailIdeChatColumnOpen";
 import { useTrailIdeWorkspace } from "./useTrailIdeWorkspace";
+
+const TRAIL_IDE_CHAT_WIDTH_STORAGE_KEY = "trail.ide.chatColumnWidth";
+const TRAIL_IDE_CHAT_DEFAULT_WIDTH = 440;
 
 export function TrailIdeLayout({
   children,
@@ -34,9 +33,12 @@ export function TrailIdeLayout({
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const { project, workspace, workspaceKey, openThreadRef } = useTrailIdeWorkspace();
-  const projectRecord = useProject(project?.projectRef ?? null);
   const handleNewThread = useNewThreadHandler();
   const { open: chatColumnOpen, toggle: toggleChatColumn } = useTrailIdeChatColumnOpen();
+  const chatWidth = usePreviewPanelInlineSize({
+    widthStorageKey: TRAIL_IDE_CHAT_WIDTH_STORAGE_KEY,
+    defaultWidth: TRAIL_IDE_CHAT_DEFAULT_WIDTH,
+  });
   const threads = useVisibleThreadShells();
   const draftSession = useComposerDraftStore((store) =>
     shownTarget?.kind === "draft" ? store.getDraftSession(shownTarget.draftId) : null,
@@ -47,7 +49,17 @@ export function TrailIdeLayout({
   const openProjectId = serverThread?.projectId ?? draftSession?.projectId ?? null;
   const openEnvironmentId = serverThread?.environmentId ?? draftSession?.environmentId ?? null;
   const draftId = shownTarget?.kind === "draft" ? shownTarget.draftId : null;
-  const composerDraftTarget = openThreadRef ?? draftId;
+  // A draft's file previews resolve against its workspace, since the thread is not saved yet.
+  const composerDraftTarget = draftId ?? openThreadRef;
+  const openThreadTitle =
+    openThreadRef === null
+      ? null
+      : (threads.find(
+          (thread) =>
+            thread.environmentId === openThreadRef.environmentId &&
+            thread.id === openThreadRef.threadId,
+        )?.title ?? null);
+  const chatTitle = openThreadTitle ?? gt`New chat`;
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the IDE chat column stays on the selected project's chat, or dashboard after a repo switch
   useEffect(() => {
@@ -89,30 +101,21 @@ export function TrailIdeLayout({
     threads,
   ]);
 
+  const projectRecord = useProject(project?.projectRef ?? null);
+
   return (
     <SidebarInset className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-trail-ide-layout="">
-        {isElectron ? <WorkspacePageHeader electron /> : null}
-        {chatColumnOpen ? null : (
-          <div className="flex h-10 shrink-0 items-center justify-end gap-1 border-b border-border/60 px-2">
-            <TrailIdeTerminalToggle
-              environmentId={project?.environmentId ?? null}
-              project={projectRecord}
-              projectId={project?.projectId ?? null}
-            />
-            <TrailIdeLocalTerminalToggle threadRef={openThreadRef} />
-            <Button
-              aria-label={gt`Show chat`}
-              aria-pressed={false}
-              onClick={toggleChatColumn}
-              size="icon-xs"
-              type="button"
-              variant="ghost"
-            >
-              <PanelRightIcon />
-            </Button>
-          </div>
-        )}
+        <TrailIdeTopBar
+          chatColumnOpen={chatColumnOpen}
+          chatTitle={chatTitle}
+          environmentId={project?.environmentId ?? null}
+          onToggleChat={toggleChatColumn}
+          project={projectRecord}
+          projectId={project?.projectId ?? null}
+          projectName={project?.projectName ?? null}
+          threadRef={openThreadRef}
+        />
         <div className="flex min-h-0 min-w-0 flex-1">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <TrailIdeStage
@@ -131,7 +134,9 @@ export function TrailIdeLayout({
             />
           </div>
           <TrailIdeChatColumnProvider>
-            <TrailIdeChatColumn threadRef={openThreadRef}>{children}</TrailIdeChatColumn>
+            <TrailIdeChatColumn inlineSize={chatWidth} threadRef={openThreadRef} title={chatTitle}>
+              {children}
+            </TrailIdeChatColumn>
           </TrailIdeChatColumnProvider>
         </div>
         {project === null ? (

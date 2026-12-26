@@ -12,5 +12,9 @@ export function createShellEnvironmentAtoms<R, E>(
       label: "environment-data:shell:open-in-editor",
       tag: WS_METHODS.shellOpenInEditor,
     }),
+    openInChrome: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:shell:open-in-chrome",
+      tag: WS_METHODS.shellOpenInChrome,
+    }),
   };
 }

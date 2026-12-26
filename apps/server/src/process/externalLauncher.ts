@@ -1,4 +1,5 @@
 import * as NodeModule from "node:module";
+import * as NodeURL from "node:url";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as NodePath from "@effect/platform-node/NodePath";
 import {
@@ -471,6 +472,47 @@ function buildBrowserLaunch(
   };
 }
 
+// Chrome has no default-browser handler, so each platform names it explicitly. Linux tries the
+// Chromium-family binaries in order; a missing one falls through to the next.
+function buildChromeLaunches(
+  target: string,
+  platform: NodeJS.Platform,
+  env: NodeJS.ProcessEnv,
+): ReadonlyArray<ProcessLaunch> {
+  if (platform === "darwin") {
+    return [
+      {
+        command: "open",
+        args: ["-a", "Google Chrome", target],
+        options: DETACHED_IGNORE_STDIO_OPTIONS,
+        waitForExit: true,
+      },
+    ];
+  }
+  if (platform === "win32") {
+    const script = `$ProgressPreference = 'SilentlyContinue'; Start-Process chrome -ArgumentList ${escapePowerShellStringLiteral(`"${target}"`)}`;
+    return [
+      {
+        command: resolvePowerShellPath(env),
+        args: [...POWERSHELL_ARGUMENTS_PREFIX, encodeUtf16LeBase64(script)],
+        options: {
+          detached: false,
+          shell: false,
+          stdin: "ignore",
+          stdout: "ignore",
+          stderr: "ignore",
+        },
+        waitForExit: true,
+      },
+    ];
+  }
+  return ["google-chrome", "chromium"].map((command) => ({
+    command,
+    args: [target],
+    options: DETACHED_IGNORE_STDIO_OPTIONS,
+  }));
+}
+
 const buildAvailableEditors = Effect.fn("externalLauncher.buildAvailableEditors")(function* (
   platform: NodeJS.Platform,
   env: NodeJS.ProcessEnv,
@@ -541,6 +583,8 @@ export class ExternalLauncher extends Context.Service<
       FileManagerRevealKind | undefined
     >;
     readonly launchBrowser: (target: string) => Effect.Effect<void, ExternalLauncherError>;
+    /** Opens a host file path in Chrome; the file path is absolute on the server host. */
+    readonly launchChrome: (filePath: string) => Effect.Effect<void, ExternalLauncherError>;
     readonly launchEditor: (input: LaunchEditorInput) => Effect.Effect<void, ExternalLauncherError>;
   }
 >()("t3/process/externalLauncher") {}
@@ -1298,6 +1342,32 @@ const launchBrowser = Effect.fn("externalLauncher.launchBrowser")(function* (
   return yield* spawnBrowser(WSL_POWERSHELL_COMMAND);
 });
 
+const launchChrome = Effect.fn("externalLauncher.launchChrome")(function* (
+  filePath: string,
+): Effect.fn.Return<void, ExternalLauncherError, ChildProcessSpawner.ChildProcessSpawner> {
+  const platform = yield* HostProcess.Platform;
+  const env = yield* readBrowserLaunchEnv;
+  // A file URL keeps `#` and `?` in a file name from reading as a fragment or query.
+  const target = NodeURL.pathToFileURL(filePath).href;
+  const launches = buildChromeLaunches(target, platform, env);
+  for (const [index, launch] of launches.entries()) {
+    const attempt = yield* launchProcess(
+      launch,
+      (cause) =>
+        new ExternalLauncherBrowserSpawnError({
+          target: filePath,
+          command: launch.command,
+          args: launch.args,
+          cause,
+        }),
+    ).pipe(Effect.result);
+    if (attempt._tag === "Success") return;
+    if (index === launches.length - 1 || !isSpawnNotFound(attempt.failure)) {
+      return yield* attempt.failure;
+    }
+  }
+});
+
 const launchEditorProcess = Effect.fn("externalLauncher.launchEditorProcess")(function* (
   launch: EditorLaunch,
 ): Effect.fn.Return<
@@ -1420,6 +1490,12 @@ export const make = Effect.gen(function* () {
     launchBrowser: Effect.fnUntraced(
       function* (target) {
         return yield* launchBrowser(target);
+      },
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    ),
+    launchChrome: Effect.fnUntraced(
+      function* (filePath) {
+        return yield* launchChrome(filePath);
       },
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
     ),

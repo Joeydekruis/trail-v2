@@ -77,6 +77,7 @@ import {
   resolveCurrentOriginPairingUrl,
   isHostedAppPairingUrl,
   endpointShareHint,
+  resolveLocalPairingUrl,
 } from "./ConnectionsSettings.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -183,6 +184,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   const qrPanelId = useId();
 
   const currentOriginPairingUrl = credential ? resolveCurrentOriginPairingUrl(credential) : null;
+  const localPairingUrl = credential ? resolveLocalPairingUrl(credential) : null;
   const hostedPairingUrl =
     credential && endpointUrl != null && endpointUrl !== ""
       ? resolveHostedPairingUrl(endpointUrl, credential)
@@ -348,10 +350,22 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
           >
             {!credential ? null : canCopyToClipboard ? (
               shareablePairingUrl ? null : (
-                <Button size="xs" variant="outline" onClick={handleCopyCode}>
-                  {isCodeCopied ? <CheckIcon aria-hidden /> : null}
-                  {isCodeCopied ? gt`Copied` : gt`Copy code`}
-                </Button>
+                <div className="flex items-center gap-2">
+                  {localPairingUrl ? (
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => copyPairingValue(localPairingUrl, "link")}
+                    >
+                      {isLinkCopied ? <CheckIcon aria-hidden /> : null}
+                      {isLinkCopied ? gt`Copied` : gt`Copy link for this machine`}
+                    </Button>
+                  ) : null}
+                  <Button size="xs" variant="outline" onClick={handleCopyCode}>
+                    {isCodeCopied ? <CheckIcon aria-hidden /> : null}
+                    {isCodeCopied ? gt`Copied` : gt`Copy code`}
+                  </Button>
+                </div>
               )
             ) : (
               <DialogTrigger render={<Button size="xs" variant="outline" />}>

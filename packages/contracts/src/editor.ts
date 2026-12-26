@@ -173,6 +173,12 @@ export const LaunchEditorInput = Schema.Struct({
 });
 export type LaunchEditorInput = typeof LaunchEditorInput.Type;
 
+export const OpenInChromeInput = Schema.Struct({
+  /** Absolute path of an HTML file on the server host. */
+  path: TrimmedNonEmptyString,
+});
+export type OpenInChromeInput = typeof OpenInChromeInput.Type;
+
 const remoteSchemeOf = (editor: EditorDefinition): string | undefined =>
   editor.remoteScheme ?? (editor.jetbrainsProductCode === undefined ? undefined : "jetbrains");
 

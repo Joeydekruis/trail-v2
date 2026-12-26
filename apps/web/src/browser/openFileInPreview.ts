@@ -118,6 +118,8 @@ export async function openFileInPreview<AssetError, PreviewError>(input: {
   readonly threadRef: ScopedThreadRef;
   readonly filePath: string;
   readonly workspaceRoot: string | undefined;
+  /** Set while the thread is a draft: its file is served from the draft's workspace, not the thread. */
+  readonly draftCwd?: string | null;
   readonly httpBaseUrl: string;
   readonly createAssetUrl: (input: {
     readonly environmentId: EnvironmentId;
@@ -144,15 +146,18 @@ export async function openFileInPreview<AssetError, PreviewError>(input: {
   const hostRef = rightPanelHostRef(input.threadRef);
   const insideWorkspace =
     mediaFileReference(input.filePath, input.workspaceRoot).relativePath !== undefined;
+  // A draft thread is not on the server yet, so the thread-scoped resources cannot resolve it.
+  const resource: AssetResource =
+    input.draftCwd != null
+      ? { _tag: "draft-workspace-file", cwd: input.draftCwd, path: input.filePath }
+      : {
+          _tag: insideWorkspace ? "workspace-file" : "media-file",
+          threadId: input.threadRef.threadId,
+          path: input.filePath,
+        };
   const assetResult = await input.createAssetUrl({
     environmentId: input.threadRef.environmentId,
-    input: {
-      resource: {
-        _tag: insideWorkspace ? "workspace-file" : "media-file",
-        threadId: input.threadRef.threadId,
-        path: input.filePath,
-      },
-    },
+    input: { resource },
   });
   if (assetResult._tag === "Failure") {
     return AsyncResult.failure(assetResult.cause);

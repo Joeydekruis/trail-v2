@@ -19,6 +19,7 @@ import {
   type TrailPinCreateManifest,
   type TrailPinCreateResult,
   type TrailPinEvent,
+  type TrailPinHistoryResult,
   type TrailPinReplyManifest,
 } from "@t3tools/trail-contracts";
 import {
@@ -117,6 +118,7 @@ export class PinService extends Context.Service<
       query: TrailPinContextQuery,
     ) => Effect.Effect<TrailPinContextResult, TrailPinAccessError>;
     readonly list: (origin: string) => Effect.Effect<ReadonlyArray<TrailPin>, TrailPinAccessError>;
+    readonly history: (pinId: string) => Effect.Effect<TrailPinHistoryResult, TrailPinAccessError>;
     readonly create: (
       manifest: TrailPinCreateManifest,
       screenshot: PinScreenshotUpload | null,
@@ -359,6 +361,34 @@ const make = Effect.gen(function* () {
     return pins;
   });
 
+  const history = Effect.fn("PinService.history")(function* (pinId: string) {
+    const { row } = yield* requirePin(pinId);
+    if (row.threadId === null) return { messages: [] };
+    const projection = yield* projections
+      .getThreadProjection(ThreadId.make(row.threadId))
+      .pipe(Effect.option);
+    if (projection._tag === "None") return { messages: [] };
+    const since = Date.parse(row.createdAt);
+    const conversation = projection.value.messages.filter(
+      (message) =>
+        (message.role === "user" || message.role === "assistant") &&
+        message.text.trim() !== "" &&
+        DateTime.toEpochMillis(message.createdAt) >= since,
+    );
+    // The first user message is the pin's comment, which the client already shows.
+    const firstUser = conversation.findIndex((message) => message.role === "user");
+    return {
+      messages: conversation
+        .filter((_, index) => index !== firstUser)
+        .map((message) => ({
+          id: String(message.id),
+          role: message.role === "user" ? ("user" as const) : ("assistant" as const),
+          text: message.text,
+          createdAt: DateTime.formatIso(message.createdAt),
+        })),
+    };
+  });
+
   const rememberSite = (origin: string, projectId: ProjectId) =>
     sql`
       INSERT INTO trail_pin_sites (origin, project_id)
@@ -512,6 +542,8 @@ const make = Effect.gen(function* () {
         workspace: "root",
       }).pipe(Effect.option);
       if (launch._tag === "Some") defaultModel = launch.value.modelSelection;
+    } else {
+      defaultModel = (yield* settings.getSettings).defaultModelSelection;
     }
 
     return {
@@ -764,8 +796,42 @@ const make = Effect.gen(function* () {
     pinId: string,
     resolved: boolean,
   ) {
-    yield* requirePin(pinId);
-    const resolvedAt = resolved ? DateTime.formatIso(yield* DateTime.now) : null;
+    const { row } = yield* requirePin(pinId);
+    const now = yield* DateTime.now;
+    const resolvedAt = resolved ? DateTime.formatIso(now) : null;
+    // Resolving a pin settles its Trail thread at the resolve time, so reopening can tell whether
+    // this pin was the one that settled it.
+    if (row.threadId !== null) {
+      const threadId = ThreadId.make(row.threadId);
+      if (resolved) {
+        yield* orchestrator
+          .dispatch({
+            type: "thread.settle",
+            commandId: yield* commandId("settle"),
+            threadId,
+            settledAt: now,
+          })
+          .pipe(Effect.mapError(rejected));
+      } else if (row.resolvedAt !== null) {
+        const projection = yield* projections.getThreadProjection(threadId).pipe(Effect.option);
+        const thread = projection._tag === "Some" ? projection.value.thread : null;
+        const settledByThisPin =
+          thread !== null &&
+          thread.settledOverride === "settled" &&
+          thread.settledAt !== null &&
+          DateTime.toEpochMillis(thread.settledAt) === Date.parse(row.resolvedAt);
+        if (settledByThisPin) {
+          yield* orchestrator
+            .dispatch({
+              type: "thread.unsettle",
+              commandId: yield* commandId("unsettle"),
+              threadId,
+              reason: "user",
+            })
+            .pipe(Effect.mapError(rejected));
+        }
+      }
+    }
     yield* sql`UPDATE trail_pins SET resolved_at = ${resolvedAt} WHERE id = ${pinId}`.pipe(
       Effect.mapError(rejected),
     );
@@ -817,6 +883,7 @@ const make = Effect.gen(function* () {
       return yield* provideLaunch(context(query)).pipe(Effect.mapError(asPinError));
     }),
     list,
+    history,
     create: Effect.fn("PinService.createProvided")(function* (
       manifest: TrailPinCreateManifest,
       screenshot: PinScreenshotUpload | null,

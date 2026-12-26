@@ -493,6 +493,21 @@ export function resolveCurrentOriginPairingUrl(
   return setPairingTokenOnUrl(url, credential).toString();
 }
 
+/** The pairing link for a loopback page. It is only for this machine: other devices must not dial it. */
+export function resolveLocalPairingUrl(
+  credential: string,
+  currentHref: string = window.location.href,
+): string | null {
+  const url = new URL("/pair", currentHref);
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    !isLocalLoopbackHost(url.hostname)
+  ) {
+    return null;
+  }
+  return setPairingTokenOnUrl(url, credential).toString();
+}
+
 export function isHostedAppPairingUrl(value: string): boolean {
   try {
     const url = new URL(value);

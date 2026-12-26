@@ -60,7 +60,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
-import { FolderTree, Globe2, WrapTextIcon } from "lucide-react";
+import { Chrome, FolderTree, Globe2, WrapTextIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import {
   lazy,
@@ -108,6 +108,7 @@ import { hostEnvironmentIdAtom } from "~/state/primaryEnvironment";
 import { previewEnvironment } from "~/state/preview";
 import { serverEnvironment } from "~/state/server";
 import { useEnvironmentScope } from "~/state/session";
+import { shellEnvironment } from "~/state/shell";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 
@@ -212,6 +213,8 @@ interface FilePreviewPanelProps {
   keybindings: ResolvedKeybindingsConfig;
   availableEditors: ReadonlyArray<EditorId>;
   openInShortcutEnabled: boolean;
+  /** Trail IDE: adds an Open in Chrome action for HTML files. */
+  openInChromeEnabled?: boolean;
   revealLine: number | null;
   revealRequestId: number;
   onOpenFile: (relativePath: string, tabMode?: FileTabMode) => void;
@@ -1577,6 +1580,7 @@ function FilePreviewPanelContent({
   keybindings,
   availableEditors,
   openInShortcutEnabled,
+  openInChromeEnabled = false,
   revealLine,
   revealRequestId,
   onOpenFile,
@@ -1630,6 +1634,9 @@ function FilePreviewPanelContent({
     refresh: true,
   });
   const openPreview = useAtomCommand(previewEnvironment.open, {
+    reportFailure: false,
+  });
+  const openInChrome = useAtomCommand(shellEnvironment.openInChrome, {
     reportFailure: false,
   });
   const isVideo = relativePath !== null && isWorkspaceVideoPreviewPath(relativePath);
@@ -1944,6 +1951,36 @@ function FilePreviewPanelContent({
     });
   };
 
+  // Editors and Chrome launch on the server host, so they share the Open in picker's host check.
+  const launchesOnServerHost =
+    environmentId === primaryEnvironmentId ||
+    environmentId === hostEnvironmentId ||
+    remoteOpenState.mode !== "local-exec";
+  const canOpenInChrome =
+    openInChromeEnabled &&
+    isHtml &&
+    file.isFile &&
+    attachment === undefined &&
+    absolutePath !== null &&
+    launchesOnServerHost;
+  const handleOpenInChrome = () => {
+    if (!absolutePath) return;
+    void (async () => {
+      const result = await openInChrome({ environmentId, input: { path: absolutePath } });
+      if (result._tag === "Success" || isAtomCommandInterrupted(result)) {
+        return;
+      }
+      const error = squashAtomCommandFailure(result);
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Unable to open file in Chrome`,
+          description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
+        }),
+      );
+    })();
+  };
+
   const handleOpenInBrowser = () => {
     if (!canReadFiles || !canOperatePreview || !absolutePath || !environmentHttpBaseUrl) return;
     void (async () => {
@@ -1951,6 +1988,7 @@ function FilePreviewPanelContent({
         threadRef,
         filePath: absolutePath,
         workspaceRoot: cwd,
+        draftCwd: draft ? cwd : null,
         httpBaseUrl: environmentHttpBaseUrl,
         createAssetUrl,
         openPreview,
@@ -2013,10 +2051,7 @@ function FilePreviewPanelContent({
               />
             </div>
           </ScrollArea>
-          {absolutePath &&
-          (environmentId === primaryEnvironmentId ||
-            environmentId === hostEnvironmentId ||
-            remoteOpenState.mode !== "local-exec") ? (
+          {absolutePath && launchesOnServerHost ? (
             <OpenInPicker
               environmentId={environmentId}
               openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
@@ -2093,6 +2128,11 @@ function FilePreviewPanelContent({
               onPress={handleOpenInBrowser}
             >
               <Globe2 className="size-3.5" />
+            </FileSurfaceAction>
+          ) : null}
+          {canOpenInChrome ? (
+            <FileSurfaceAction label={gt`Open file in Chrome`} onPress={handleOpenInChrome}>
+              <Chrome className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
           {handleSave ? (

@@ -36,15 +36,7 @@ await esbuild.build({
   format: "iife",
 });
 
-await esbuild.build({
-  ...shared,
-  entryPoints: [NodePath.join(root, "src/panel.tsx")],
-  outfile: NodePath.join(dist, "panel.js"),
-  format: "iife",
-});
-
 NodeFS.copyFileSync(NodePath.join(root, "manifest.json"), NodePath.join(dist, "manifest.json"));
-NodeFS.copyFileSync(NodePath.join(root, "src/panel.html"), NodePath.join(dist, "panel.html"));
-NodeFS.copyFileSync(NodePath.join(root, "src/panel.css"), NodePath.join(dist, "panel.css"));
+NodeFS.cpSync(NodePath.join(root, "icons"), NodePath.join(dist, "icons"), { recursive: true });
 
 console.info("Built Trail Pins → dist/");

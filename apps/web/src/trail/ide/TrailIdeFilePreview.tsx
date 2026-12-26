@@ -76,6 +76,7 @@ export function TrailIdeFilePreview({
           onNavigateFolder={() => {}}
           onOpenFile={onOpenFile}
           onPendingChange={() => {}}
+          openInChromeEnabled
           openInShortcutEnabled
           projectId={projectId}
           projectName={projectName}

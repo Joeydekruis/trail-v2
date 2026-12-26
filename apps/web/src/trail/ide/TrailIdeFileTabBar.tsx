@@ -65,10 +65,13 @@ export function TrailIdeFileTabBar({
             ? `${trailIdeFileTabLabel(filePath)} diff`
             : trailIdeFileTabLabel(filePath);
         return (
-          <div className="flex shrink-0 items-stretch" key={tab.relativePath}>
+          <div
+            className="flex shrink-0 items-stretch border-r border-border/60 first:border-l"
+            key={tab.relativePath}
+          >
             <button
               aria-selected={selected}
-              className="flex items-center gap-2 px-3 text-sm"
+              className="flex cursor-pointer items-center gap-2 px-3 text-sm data-[active=true]:bg-muted/40"
               data-active={selected ? "true" : "false"}
               data-trail-ide-file-tab=""
               onClick={() => activate(workspaceKey, tab.relativePath)}
@@ -133,7 +136,7 @@ export function TrailIdeFileTabBar({
             </button>
             <button
               aria-label={gt`Close ${{ name: label }}`}
-              className="flex w-7 items-center justify-center text-muted-foreground"
+              className="flex w-7 cursor-pointer items-center justify-center text-muted-foreground"
               onClick={(event) => {
                 event.stopPropagation();
                 close(workspaceKey, tab.relativePath);

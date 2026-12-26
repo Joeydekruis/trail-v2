@@ -1,5 +1,14 @@
-import { authorizedFetch, clearSession, pairWithLink, readSession } from "./auth";
+import { authorizedFetch, clearSession, pairingLinkFor, pairWithLink, readSession } from "./auth";
 import { isMessageType } from "./types";
+
+// Page preferences live here, not in the page: content scripts cannot read chrome.storage.local.
+const PREF_KEYS = new Set([
+  "trailPinsDockTop",
+  "trailPinsModelFavourites",
+  "trailPinsRepoByHost",
+  "trailPinsModelByHost",
+  "trailPinsVisible",
+]);
 
 const ports = new Set<chrome.runtime.Port>();
 let streamAbort: AbortController | null = null;
@@ -100,7 +109,7 @@ async function startStream(origin: string): Promise<void> {
       }
     }
   } catch {
-    // The panel or tab reconnects on the next focus.
+    // The page reconnects on the next focus.
   } finally {
     if (streamAbort === abort) {
       streamAbort = null;
@@ -126,7 +135,7 @@ async function currentTab(): Promise<chrome.tabs.Tab | null> {
   return tabs[0] ?? null;
 }
 
-async function activate(openPanel: boolean): Promise<void> {
+async function activate(): Promise<void> {
   const tab = await currentTab();
   if (tab?.id === undefined) return;
   const url = tab.url ?? "";
@@ -139,23 +148,26 @@ async function activate(openPanel: boolean): Promise<void> {
   }
   await inject(tab.id);
   await chrome.tabs.sendMessage(tab.id, { type: "trail-pins:toggle" }).catch(() => null);
-  if (openPanel && tab.windowId !== undefined) {
-    await chrome.sidePanel.open({ tabId: tab.id });
-  }
 }
 
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 });
 void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
 
+chrome.action.setBadgeBackgroundColor({ color: "#16a34a" });
+
+// A badge belongs to the page that set it; clear it when that tab starts loading another page.
+chrome.tabs.onUpdated.addListener((tabId, change) => {
+  if (change.status === "loading") void chrome.action.setBadgeText({ tabId, text: "" });
+});
+
 chrome.action.onClicked.addListener(() => {
-  void activate(true);
+  void activate();
 });
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command === "toggle-comment") void activate(true);
+  if (command === "toggle-comment") void activate();
 });
 
 chrome.runtime.onConnect.addListener((port) => {
@@ -174,7 +186,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   void (async () => {
     if (message.type === "trail-pins:pair") {
       try {
-        const session = await pairWithLink(String(message.link ?? ""));
+        const session = await pairWithLink(
+          pairingLinkFor(String(message.link ?? ""), String(message.address ?? "")),
+        );
         sendResponse({ ok: true, session: { serverUrl: session.serverUrl } });
       } catch (error) {
         sendResponse({
@@ -207,20 +221,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse(dataUrl);
       return;
     }
-    if (message.type === "trail-pins:last-model") {
-      const projectId = typeof message.projectId === "string" ? message.projectId : "";
-      const stored = await chrome.storage.local.get(`trailPinsLastModel:${projectId}`);
-      sendResponse({ ok: true, model: stored[`trailPinsLastModel:${projectId}`] ?? null });
-      return;
-    }
-    if (message.type === "trail-pins:remember-model") {
-      const projectId = typeof message.projectId === "string" ? message.projectId : "";
-      if (projectId !== "" && message.model !== undefined) {
-        await chrome.storage.local.set({ [`trailPinsLastModel:${projectId}`]: message.model });
-      }
-      sendResponse({ ok: true });
-      return;
-    }
     if (message.type === "trail-pins:request") {
       const path = String(message.path ?? "");
       if (
@@ -251,13 +251,35 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       );
       return;
     }
-    if (message.type === "trail-pins:open-panel") {
-      const tab = sender.tab ?? (await currentTab());
-      if (tab?.id !== undefined) await chrome.sidePanel.open({ tabId: tab.id });
+    if (message.type === "trail-pins:ensure-site") {
       sendResponse({ ok: true });
       return;
     }
-    if (message.type === "trail-pins:ensure-site") {
+    if (message.type === "trail-pins:prefs-get") {
+      const keys = Array.isArray(message.keys)
+        ? message.keys.map(String).filter((key: string) => PREF_KEYS.has(key))
+        : [];
+      sendResponse(keys.length === 0 ? {} : await chrome.storage.local.get(keys));
+      return;
+    }
+    if (message.type === "trail-pins:prefs-set") {
+      const values =
+        typeof message.values === "object" && message.values !== null
+          ? Object.fromEntries(
+              Object.entries(message.values as Record<string, unknown>).filter(([key]) =>
+                PREF_KEYS.has(key),
+              ),
+            )
+          : {};
+      await chrome.storage.local.set(values);
+      sendResponse({ ok: true });
+      return;
+    }
+    if (message.type === "trail-pins:badge") {
+      const tabId = sender.tab?.id;
+      if (tabId !== undefined) {
+        await chrome.action.setBadgeText({ tabId, text: message.on === true ? "ON" : "" });
+      }
       sendResponse({ ok: true });
       return;
     }

@@ -77,7 +77,6 @@ export type PinTarget =
 
 export const MESSAGE_TYPES = [
   "trail-pins:toggle",
-  "trail-pins:open-panel",
   "trail-pins:capture",
   "trail-pins:request",
   "trail-pins:pair",
@@ -86,8 +85,9 @@ export const MESSAGE_TYPES = [
   "trail-pins:page",
   "trail-pins:pins",
   "trail-pins:ensure-site",
-  "trail-pins:last-model",
-  "trail-pins:remember-model",
+  "trail-pins:badge",
+  "trail-pins:prefs-get",
+  "trail-pins:prefs-set",
 ] as const;
 
 export type MessageType = (typeof MESSAGE_TYPES)[number];

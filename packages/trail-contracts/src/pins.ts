@@ -100,6 +100,19 @@ export const TrailPinListResult = Schema.Struct({
 });
 export type TrailPinListResult = typeof TrailPinListResult.Type;
 
+export const TrailPinMessage = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  role: Schema.Literals(["user", "assistant"]),
+  text: TrimmedString,
+  createdAt: TrimmedNonEmptyString,
+});
+export type TrailPinMessage = typeof TrailPinMessage.Type;
+
+export const TrailPinHistoryResult = Schema.Struct({
+  messages: Schema.Array(TrailPinMessage),
+});
+export type TrailPinHistoryResult = typeof TrailPinHistoryResult.Type;
+
 export const TrailPinCreateResult = Schema.Struct({
   pin: TrailPin,
   created: Schema.Boolean,

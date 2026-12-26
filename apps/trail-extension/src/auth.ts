@@ -53,6 +53,14 @@ export async function clearSession(): Promise<void> {
   await clearDpopKey();
 }
 
+/** A full pairing link, or a bare code from Trail plus the address Trail answers on. */
+export function pairingLinkFor(input: string, address: string): string {
+  const trimmed = input.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  const base = (address.trim() || "http://127.0.0.1:3773").replace(/\/+$/, "");
+  return `${base}/pair#token=${encodeURIComponent(trimmed)}`;
+}
+
 function parsePairingLink(link: string): { origin: string; token: string } {
   const url = new URL(link.trim());
   const token = new URLSearchParams(url.hash.replace(/^#/, "")).get("token");
