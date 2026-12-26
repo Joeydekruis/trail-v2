@@ -1,4 +1,5 @@
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
+import { TRAIL_APP_ID } from "@t3tools/trail-brand";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -30,8 +31,9 @@ export interface EarlyLinuxElectronOptions {
   readonly passwordStore: LinuxPasswordStoreSwitch | null;
 }
 
+// TRAIL-PATCH: distinct Linux desktop id so Trail and T3 Code launchers do not collide
 export const resolveLinuxDesktopEntryName = (isDevelopment: boolean): string =>
-  isDevelopment ? "com.t3tools.T3Code.Development.desktop" : "com.t3tools.T3Code.desktop";
+  isDevelopment ? `${TRAIL_APP_ID}.dev.desktop` : `${TRAIL_APP_ID}.desktop`;
 
 const trimNonEmpty = (value: string | undefined): string | null => {
   const trimmed = value?.trim();

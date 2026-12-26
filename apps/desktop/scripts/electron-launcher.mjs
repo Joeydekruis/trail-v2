@@ -5,7 +5,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import { ensureElectronRuntime } from "./ensure-electron-runtime.mjs";
-import { TRAIL_APP_BASE_NAME } from "../../../packages/trail-brand/constants.mjs";
+import { TRAIL_APP_BASE_NAME, TRAIL_APP_ID } from "../../../packages/trail-brand/constants.mjs";
 
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL);
 const __dirname = NodePath.dirname(NodeURL.fileURLToPath(import.meta.url));
@@ -18,9 +18,10 @@ const devBundleIdSuffix = NodePath.basename(repoRoot)
 const APP_DISPLAY_NAME = isDevelopment
   ? `${TRAIL_APP_BASE_NAME} (Dev)`
   : `${TRAIL_APP_BASE_NAME} (Beta)`;
+// TRAIL-PATCH: distinct bundle id so Trail and T3 Code do not share macOS TCC grants
 const APP_BUNDLE_ID = isDevelopment
-  ? `com.t3tools.t3code.dev.${devBundleIdSuffix || "local"}`
-  : "com.t3tools.t3code";
+  ? `${TRAIL_APP_ID}.dev.${devBundleIdSuffix || "local"}`
+  : TRAIL_APP_ID;
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["t3code-dev"] : ["t3code"];
 const LAUNCHER_VERSION = 23;
 const developmentMacIconPngPath = NodePath.join(

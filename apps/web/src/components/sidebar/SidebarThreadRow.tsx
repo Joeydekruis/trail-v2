@@ -1967,7 +1967,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
                 // Lines titles up with the folder name, past its chevron and icon.
-                outline ? "ps-3" : inFolder && "ps-9",
+                // TRAIL-PATCH: compact chats reuse folder rows without a folder heading to indent under.
+                outline
+                  ? "ps-3"
+                  : inFolder && props.navigationParent?.startsWith("folder:")
+                    ? "ps-9"
+                    : null,
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}

@@ -15,9 +15,9 @@ function hideOpenProjectTerminalDrawers(): void {
   }
 }
 
-export function switchTrailProjectScope(projectKey: string): void {
+export function switchTrailProjectScope(projectKey: string, lastAgentPath = "/dashboard"): void {
   hideOpenProjectTerminalDrawers();
   useUiStateStore.getState().setSidebarProjectScopeKeys([projectKey]);
   useTrailUiModeStore.getState().setIdeFolderOverride(null);
-  useTrailUiModeStore.getState().setLastAgentPath("/dashboard");
+  useTrailUiModeStore.getState().setLastAgentPath(lastAgentPath);
 }

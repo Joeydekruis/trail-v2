@@ -1,23 +1,24 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { PlusIcon, SettingsIcon } from "lucide-react";
-import type { CSSProperties } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
-import { TrailProjectRailFavicon } from "./TrailProjectRailFavicon";
+import {
+  PreviewCard,
+  PreviewCardPopup,
+  PreviewCardTrigger,
+} from "../../components/ui/preview-card";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../components/ui/tooltip";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
-import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useUiStateStore } from "../../uiStateStore";
+import { buildThreadRouteParams } from "../../threadRoutes";
 
 import { useTrailProjectScopeSync } from "../useTrailProjectScopeSync";
+import { ProjectRailHoverCard, ProjectRailStatusBadges } from "./ProjectRailHoverCard";
+import { TrailProjectRailFavicon } from "./TrailProjectRailFavicon";
 import { switchTrailProjectScope } from "./switchTrailProject";
-
-import {
-  AccentsSchema,
-  resolveProjectAccent,
-  TRAIL_PROJECT_ACCENTS_STORAGE_KEY,
-} from "./projectAccent";
+import { useProjectRailStatus } from "./useProjectRailStatus";
+import type { ProjectRailChatRow } from "./projectRailStatus.logic";
 
 function ProjectRailSettingsButton() {
   const gt = useGT();
@@ -35,10 +36,77 @@ function ProjectRailSettingsButton() {
           />
         }
       >
-        <SettingsIcon aria-hidden className="size-4 stroke-[1.5]" />
+        <SettingsIcon aria-hidden className="size-4" />
       </TooltipTrigger>
       <TooltipPopup side="right">{gt`Settings`}</TooltipPopup>
     </Tooltip>
+  );
+}
+
+function ProjectRailChip({
+  group,
+  selected,
+}: {
+  readonly group: ReturnType<typeof useSidebarProjectGroups>[number];
+  readonly selected: boolean;
+}) {
+  const navigate = useNavigate();
+  const status = useProjectRailStatus(group.memberProjectRefs);
+
+  const openChat = (row: ProjectRailChatRow) => {
+    const threadPath = `/${row.environmentId}/${row.threadId}`;
+    if (!selected) {
+      switchTrailProjectScope(group.projectKey, threadPath);
+    }
+    void navigate({
+      to: "/$environmentId/$threadId",
+      params: buildThreadRouteParams({
+        environmentId: row.environmentId,
+        threadId: row.threadId,
+      }),
+    });
+  };
+
+  return (
+    <div data-trail-project-chip-wrap="">
+      <PreviewCard>
+        <PreviewCardTrigger
+          closeDelay={120}
+          delay={200}
+          render={
+            <button
+              type="button"
+              aria-label={group.displayName}
+              aria-pressed={selected}
+              data-trail-project-chip=""
+              onClick={() => {
+                if (selected) return;
+                switchTrailProjectScope(group.projectKey);
+                void navigate({ to: "/dashboard" });
+              }}
+            />
+          }
+        >
+          <TrailProjectRailFavicon
+            project={{
+              environmentId: group.environmentId,
+              workspaceRoot: group.workspaceRoot,
+              title: group.title,
+              faviconPath: group.faviconPath,
+              projectIcon: group.projectIcon,
+            }}
+          />
+        </PreviewCardTrigger>
+        <PreviewCardPopup align="start" className="w-[300px]" side="right" sideOffset={8}>
+          <ProjectRailHoverCard
+            onOpenChat={openChat}
+            projectName={group.displayName}
+            status={status}
+          />
+        </PreviewCardPopup>
+      </PreviewCard>
+      <ProjectRailStatusBadges done={status.done} working={status.working} />
+    </div>
   );
 }
 
@@ -47,55 +115,23 @@ export function ProjectRail() {
   const gt = useGT();
   const groups = useSidebarProjectGroups().filter((group) => !group.archived);
   const scopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
-  const navigate = useNavigate();
-  const [accentOverrides] = useLocalStorage(TRAIL_PROJECT_ACCENTS_STORAGE_KEY, {}, AccentsSchema);
 
   const activeKey = scopeKeys.length === 1 ? scopeKeys[0]! : null;
 
   return (
-    <nav aria-label={gt({ context: "Trail project rail" })`Projects`} data-trail-project-rail="">
+    <nav
+      aria-label={gt({ context: "Trail project rail" })`Projects`}
+      className="surface-grain"
+      data-trail-project-rail=""
+    >
       <div data-trail-project-rail-projects="">
-        {groups.map((group) => {
-          const accent = resolveProjectAccent(group.projectKey, accentOverrides);
-          const selected = activeKey === group.projectKey;
-          return (
-            <Tooltip key={group.projectKey}>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label={group.displayName}
-                    aria-pressed={selected}
-                    data-trail-project-chip=""
-                    onClick={() => {
-                      if (selected) return;
-                      switchTrailProjectScope(group.projectKey);
-                      void navigate({ to: "/dashboard" });
-                    }}
-                  />
-                }
-              >
-                {selected ? (
-                  <span
-                    aria-hidden
-                    data-trail-project-accent-dot=""
-                    style={{ "--trail-project-accent": accent } as CSSProperties}
-                  />
-                ) : null}
-                <TrailProjectRailFavicon
-                  project={{
-                    environmentId: group.environmentId,
-                    workspaceRoot: group.workspaceRoot,
-                    title: group.title,
-                    faviconPath: group.faviconPath,
-                    projectIcon: group.projectIcon,
-                  }}
-                />
-              </TooltipTrigger>
-              <TooltipPopup side="right">{group.displayName}</TooltipPopup>
-            </Tooltip>
-          );
-        })}
+        {groups.map((group) => (
+          <ProjectRailChip
+            group={group}
+            key={group.projectKey}
+            selected={activeKey === group.projectKey}
+          />
+        ))}
         <Tooltip>
           <TooltipTrigger
             render={
@@ -107,7 +143,7 @@ export function ProjectRail() {
               />
             }
           >
-            <PlusIcon aria-hidden className="size-4 stroke-[1.5]" />
+            <PlusIcon aria-hidden className="size-4" />
           </TooltipTrigger>
           <TooltipPopup side="right">
             {gt({ context: "Trail project rail" })`Add project`}

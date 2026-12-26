@@ -27,6 +27,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
+import { TRAIL_STRICT_PROJECT_SCOPE } from "../trail/projectScope.logic";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -1401,18 +1402,40 @@ describe("sidebar thread card layout", () => {
         </div>
       </SidebarProvider>,
     );
-    const working = screen.getByRole("button", { name: "Working 1" });
-    if (working.element().getAttribute("aria-expanded") !== "true") await userEvent.click(working);
+    if (!TRAIL_STRICT_PROJECT_SCOPE) {
+      const working = screen.getByRole("button", { name: "Working 1" });
+      if (working.element().getAttribute("aria-expanded") !== "true")
+        await userEvent.click(working);
+    }
     for (const state of states) {
+      // TRAIL-PATCH: the rail scopes the list to one project, so the second project's thread stays hidden.
+      if (TRAIL_STRICT_PROJECT_SCOPE && state === "long") continue;
       await expect.element(screen.getByText(thread(state).title).first()).toBeVisible();
     }
-    if (!("hidden" in layout && layout.hidden.includes("pullRequest"))) {
+    if (
+      !TRAIL_STRICT_PROJECT_SCOPE &&
+      !("hidden" in layout && layout.hidden.includes("pullRequest"))
+    ) {
       await expect.element(screen.getByRole("link", { name: /PR #4242/ })).toBeInTheDocument();
     }
     for (const [index, state] of states.entries()) {
       const item = screen.container.querySelector<HTMLElement>(
         `[data-thread-item$="thread-${state}"]`,
       )!;
+      // TRAIL-PATCH: scoped chats use compact two-line folder rows, not the three-line card.
+      if (TRAIL_STRICT_PROJECT_SCOPE) {
+        if (state === "long") continue;
+        const row = item.querySelector<HTMLElement>("[data-testid=sidebar-row-folder]")!;
+        const height = Math.round(item.getBoundingClientRect().height / scale);
+        expect(height, state).toBeGreaterThan(0);
+        expect(height, state).toBeLessThan(82);
+        expect(overflowingParts(row), state).toEqual([]);
+        const title = screen.getByText(thread(state).title, { exact: true }).first().element();
+        expect(title.getBoundingClientRect().width, state).toBeGreaterThan(0);
+        await userEvent.hover(row);
+        expect(overflowingParts(row), `${state} hovered`).toEqual([]);
+        continue;
+      }
       const card = item.querySelector<HTMLElement>("[data-testid=sidebar-row-card] > div")!;
       const reserved =
         Number.parseFloat(getComputedStyle(item).containIntrinsicSize.replace("auto ", "")) / scale;
@@ -1568,9 +1591,11 @@ describe("sidebar thread card layout", () => {
       </SidebarProvider>,
     );
 
-    const workingToggle = screen.getByRole("button", { name: /^Working\s*2$/ });
-    if (workingToggle.element().getAttribute("aria-expanded") !== "true") {
-      await userEvent.click(workingToggle);
+    if (!TRAIL_STRICT_PROJECT_SCOPE) {
+      const workingToggle = screen.getByRole("button", { name: /^Working\s*2$/ });
+      if (workingToggle.element().getAttribute("aria-expanded") !== "true") {
+        await userEvent.click(workingToggle);
+      }
     }
 
     await expect.element(screen.getByText(workingWithSubagents.title)).toBeVisible();

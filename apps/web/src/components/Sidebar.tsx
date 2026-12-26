@@ -573,8 +573,12 @@ function useSidebarThreads(input: {
   } = input;
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
   // Folders already separate the work, so boring mode has no Working shelf.
+  // TRAIL-PATCH: the project rail already scopes the list, so working chats stay
+  // in it instead of moving to a Working section.
   const workingShelfEnabled =
-    useClientSettings((s) => s.sidebarWorkingShelfEnabled) && folderGroups === null;
+    useClientSettings((s) => s.sidebarWorkingShelfEnabled) &&
+    folderGroups === null &&
+    !TRAIL_STRICT_PROJECT_SCOPE;
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -620,7 +624,9 @@ function useSidebarThreads(input: {
     connectedEnvironmentIds,
     optimisticDrop,
     workingShelfEnabled,
-    sortActiveBySend: folderGroups !== null,
+    // TRAIL-PATCH: rail-scoped chats keep grouping-mode send order, so a working
+    // chat stays at the top of the list.
+    sortActiveBySend: folderGroups !== null || TRAIL_STRICT_PROJECT_SCOPE,
     clockKey: `${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
 
@@ -2464,9 +2470,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const cardGrowth =
       activeSection === "settled" || activeSection === "snoozed"
         ? (list
-            ?.querySelector('[data-testid="sidebar-row-card"]')
+            ?.querySelector('[data-testid="sidebar-row-card"], [data-testid="sidebar-row-folder"]')
             ?.closest("li")
-            ?.getBoundingClientRect().height ?? 82 * scale) -
+            ?.getBoundingClientRect().height ?? (TRAIL_STRICT_PROJECT_SCOPE ? 54 : 82) * scale) -
           36 * scale
         : 0;
     const hints =
@@ -4066,6 +4072,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         const isCard =
                           section === "active" || section === "pinned" || section === "working";
                         const outline = outlines.get(threadKey);
+                        // TRAIL-PATCH: the rail already names the project, so chats use the compact
+                        // two-line density that grouped folder rows used when details were on.
                         const rowVariant = outline
                           ? "outline"
                           : folderRow
@@ -4073,7 +4081,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               ? "folder-multiline"
                               : "folder"
                             : isCard
-                              ? "card"
+                              ? TRAIL_STRICT_PROJECT_SCOPE
+                                ? "folder-multiline"
+                                : "card"
                               : "slim";
                         return (
                           <MemoSortableThreadRow

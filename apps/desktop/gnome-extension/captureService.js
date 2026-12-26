@@ -1,6 +1,7 @@
+// TRAIL-PATCH: accept Trail desktop D-Bus names derived from com.joeydekruis.trail
 export const CLIENT_NAMES = [
-  "com.t3tools.T3Code.SnapShot",
-  "com.t3tools.T3Code.Development.SnapShot",
+  "com.joeydekruis.trail.SnapShot",
+  "com.joeydekruis.trail.dev.SnapShot",
 ];
 
 export function isWaylandSession(meta) {

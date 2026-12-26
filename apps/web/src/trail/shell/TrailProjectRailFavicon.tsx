@@ -5,8 +5,21 @@ import { useEffect, useState } from "react";
 import { ProjectFavicon, type ProjectFaviconProject } from "../../components/ProjectFavicon";
 import { projectFaviconUrlAtom, refreshProjectFaviconUrl } from "../../state/assets";
 
-export function TrailProjectRailFavicon({ project }: { readonly project: ProjectFaviconProject }) {
+function TrailProjectRailFaviconImage({
+  project,
+  url,
+}: {
+  readonly project: ProjectFaviconProject;
+  readonly url: string;
+}) {
   const [loadFailed, setLoadFailed] = useState(false);
+  if (loadFailed) {
+    return <ProjectFavicon preferRepoFavicon project={project} className="size-7" />;
+  }
+  return <img alt="" data-trail-project-favicon="" src={url} onError={() => setLoadFailed(true)} />;
+}
+
+export function TrailProjectRailFavicon({ project }: { readonly project: ProjectFaviconProject }) {
   const url = useAtomValue(
     projectFaviconUrlAtom({
       environmentId: project.environmentId,
@@ -16,8 +29,8 @@ export function TrailProjectRailFavicon({ project }: { readonly project: Project
   );
   const hasIconUrl = url !== null && !isProjectFaviconFallbackUrl(url);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetches the project favicon into the asset atom
   useEffect(() => {
-    setLoadFailed(false);
     if (hasIconUrl) {
       return;
     }
@@ -28,22 +41,9 @@ export function TrailProjectRailFavicon({ project }: { readonly project: Project
     });
   }, [hasIconUrl, project.environmentId, project.faviconPath, project.workspaceRoot]);
 
-  if (hasIconUrl && !loadFailed) {
-    return (
-      <img
-        alt=""
-        className="size-[1.125rem] shrink-0 rounded-[0.3125rem] object-contain"
-        src={url}
-        onError={() => setLoadFailed(true)}
-      />
-    );
+  if (hasIconUrl) {
+    return <TrailProjectRailFaviconImage key={url} project={project} url={url} />;
   }
 
-  return (
-    <ProjectFavicon
-      preferRepoFavicon
-      project={project}
-      className="size-[1.125rem] text-[length:inherit] font-[inherit]"
-    />
-  );
+  return <ProjectFavicon preferRepoFavicon project={project} className="size-7" />;
 }

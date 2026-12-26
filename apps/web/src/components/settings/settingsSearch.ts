@@ -2015,9 +2015,12 @@ export function settingsForThisPlatform(
       (!item.releaseChannelOnly || isElectron || HOSTED_APP_CHANNEL !== null) &&
       (!item.macOnly || isMacPlatform(platform)) &&
       (!item.windowsOnly || isWindowsPlatform(platform)) &&
-      // TRAIL-PATCH: boring sidebar grouping is unused while the project rail groups chats.
+      // TRAIL-PATCH: boring sidebar grouping and the Working section are unused
+      // while the project rail groups chats.
       (!TRAIL_STRICT_PROJECT_SCOPE ||
-        (item.id !== "boring-sidebar" && item.id !== "boring-sidebar-multiline")),
+        (item.id !== "boring-sidebar" &&
+          item.id !== "boring-sidebar-multiline" &&
+          item.id !== "working-shelf")),
   );
 }
 
