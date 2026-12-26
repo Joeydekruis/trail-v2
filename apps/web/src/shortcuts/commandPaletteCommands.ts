@@ -13,6 +13,7 @@ import { toastManager } from "../components/ui/toast";
 import { getThemeSnapshot, setAppearanceMode } from "../hooks/useTheme";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
+import { readProjectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 
@@ -126,7 +127,7 @@ export function installCommandPaletteCommands(
           terminalOpen: threadRef
             ? selectThreadTerminalUiState(
                 useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-                threadRef,
+                readProjectTerminalSessionRef(threadRef),
               ).terminalOpen
             : false,
           rightPanelOpen: isRightPanelOpen(threadRef),

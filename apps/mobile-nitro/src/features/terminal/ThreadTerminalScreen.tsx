@@ -12,6 +12,8 @@ import {
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
   DEFAULT_TERMINAL_ID,
+  projectIdFromTerminalSessionId,
+  ProjectId,
   type EnvironmentId,
   sessionGrantsScope,
   type TerminalWriteInput,
@@ -133,15 +135,19 @@ function useTerminalThread(threadRef: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
 }) {
+  const projectSessionId = projectIdFromTerminalSessionId(threadRef.threadId);
   const shell = useAtomValue(environmentThreadShells.threadShellAtom(threadRef));
   const thread = useAtomValue(environmentThreadDetails.threadAtom(threadRef));
   const detailWorktreePath = useAtomValue(environmentThreadDetails.worktreePathAtom(threadRef));
-  const projectId = shell?.projectId ?? thread?.projection.thread.projectId ?? null;
+  const projectId =
+    projectSessionId !== null
+      ? ProjectId.make(projectSessionId)
+      : (shell?.projectId ?? thread?.projection.thread.projectId ?? null);
   const project = useAtomValue(projectAtomOrNone(threadRef.environmentId, projectId));
   return {
     project,
-    threadShellWorktreePath: shell?.worktreePath ?? null,
-    threadDetailWorktreePath: detailWorktreePath ?? null,
+    threadShellWorktreePath: projectSessionId === null ? (shell?.worktreePath ?? null) : null,
+    threadDetailWorktreePath: projectSessionId === null ? (detailWorktreePath ?? null) : null,
   };
 }
 

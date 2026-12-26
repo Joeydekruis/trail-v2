@@ -291,6 +291,9 @@ import { useWorktreeRepositoryChoices } from "../hooks/useWorktreeRepositoryChoi
 // TRAIL-PATCH: Option B — workspace file tabs in the chat column (not the right panel).
 import { TrailChatMainStage } from "../trail/chat/TrailChatMainStage";
 import { useTrailChatFileTabActive } from "../trail/chat/trailChatFileTabsStore";
+// TRAIL-PATCH: IDE mode hosts the editor outside ChatView; the chat is a column.
+import { useTrailIdeChatColumn } from "../trail/ide/trailIdeChatColumnContext";
+import { useTrailIdeModeActive } from "../trail/ide/useTrailIdeMode";
 import { useRememberedWorktreeRepositories } from "../worktreeRepositoryChoiceStore";
 import { useActiveCopyReferenceReader } from "../hooks/useActiveCopyReferenceTarget";
 import { isPreviewFocused } from "../lib/previewFocus";
@@ -316,6 +319,7 @@ import {
 } from "../composerDraftStore";
 import { type TerminalContextDraft } from "../lib/terminalContext";
 import { collectInlineContextIds } from "@t3tools/client-runtime/composer-editor/inline-context-references";
+import { projectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useKnownTerminalSessions, useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query";
@@ -624,6 +628,8 @@ export default function ChatView(props: ChatViewProps) {
     embedded: parentPanel,
   } = props;
   const embedded = parentPanel !== undefined;
+  const ideColumn = useTrailIdeChatColumn();
+  const ideMode = useTrailIdeModeActive();
   const view = useOwnerWindow();
   // A thread pop-out draws the whole workspace in its own window. It is pinned to its thread:
   // only the main window's chat follows the app's route and takes app-wide actions.
@@ -983,8 +989,12 @@ export default function ChatView(props: ChatViewProps) {
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
+  // TRAIL-PATCH: the terminal drawer is keyed by the project, not the chat.
+  const drawerProjectId = serverThread?.projectId ?? draftThread?.projectId ?? null;
+  const drawerRef =
+    drawerProjectId === null ? null : projectTerminalSessionRef(environmentId, drawerProjectId);
   const terminalUiState = useTerminalUiStateStore((state) =>
-    selectThreadTerminalUiState(state.terminalUiStateByThreadKey, routeThreadRef),
+    selectThreadTerminalUiState(state.terminalUiStateByThreadKey, drawerRef),
   );
 
   const fallbackDraftProjectRef = draftThread
@@ -1207,6 +1217,14 @@ export default function ChatView(props: ChatViewProps) {
     environmentId: activeThread?.environmentId ?? null,
     threadId: activeThreadId,
   });
+  const drawerKnownSessionsRaw = useKnownTerminalSessions({
+    environmentId: drawerRef?.environmentId ?? null,
+    threadId: drawerRef?.threadId ?? null,
+  });
+  const drawerKnownSessions = drawerKnownSessionsRaw ?? [];
+  const drawerServerOrderedTerminalIds = drawerKnownSessions.map(
+    (session) => session.target.terminalId,
+  );
   const activeThreadKnownSessionsRaw = useKnownTerminalSessions({
     environmentId: activeThread?.environmentId ?? null,
     threadId: activeThreadId,
@@ -1219,12 +1237,12 @@ export default function ChatView(props: ChatViewProps) {
       (session) => session.target.threadId === activeThreadId,
     );
   })();
-  const activeServerOrderedTerminalIds = activeThreadKnownSessions.map(
+  const panelServerOrderedTerminalIds = activeThreadKnownSessions.map(
     (session) => session.target.terminalId,
   );
   const activeTerminalLabelsById = (() => {
     const labels = new Map<string, string>();
-    for (const session of activeThreadKnownSessions) {
+    for (const session of [...drawerKnownSessions, ...activeThreadKnownSessions]) {
       labels.set(
         session.target.terminalId,
         resolveTerminalSessionLabel(session.target.terminalId, session.state.summary, messages),
@@ -1233,7 +1251,9 @@ export default function ChatView(props: ChatViewProps) {
     return labels;
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
-  const trailChatFileTabActive = useTrailChatFileTabActive(embedded ? null : activeThreadRef);
+  const trailChatFileTabActive = useTrailChatFileTabActive(
+    embedded || ideColumn || ideMode ? null : activeThreadRef,
+  );
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,
@@ -1346,6 +1366,9 @@ export default function ChatView(props: ChatViewProps) {
   // An embedded side chat has no panel; a stale maximized flag would hide its own column.
   const rightPanelMaximized =
     !embedded && canMaximizeRightPanel && rightPanelState.maximized === true;
+  // TRAIL-PATCH: preview and other right-panel surfaces replace the IDE chat column.
+  const ideRightPanelFillsColumn = ideColumn && rightPanelOpen;
+  const chatColumnHidden = rightPanelMaximized || ideRightPanelFillsColumn;
   const inlineRightPanelOwnsTitleBar = rightPanelOpen && !shouldUsePlanSidebarSheet;
   const [threadPanelPopoverHandle] = useState(PopoverCreateHandle);
   const [chatCanvasStore] = useState(createChatCanvasStore);
@@ -2312,13 +2335,15 @@ export default function ChatView(props: ChatViewProps) {
     environmentId,
     composerRef,
     terminalUiState,
+    drawerRef,
     activeThread,
     activeThreadId,
     activeThreadRef,
     activeProject,
     activeRightPanelSurface,
     runningTerminalIds,
-    activeServerOrderedTerminalIds,
+    drawerServerOrderedTerminalIds,
+    panelServerOrderedTerminalIds,
     activeTerminalLabelsById,
     panelTerminalIds,
     canReuseTerminal,
@@ -2347,7 +2372,7 @@ export default function ChatView(props: ChatViewProps) {
       ? activePreviewMiniPlayer
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
-  const detailsCardThread = embedded ? null : activeThreadRef;
+  const detailsCardThread = embedded || ideColumn ? null : activeThreadRef;
   const threadPanelInlineOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, detailsCardThread, "inline"),
   );
@@ -4148,26 +4173,27 @@ export default function ChatView(props: ChatViewProps) {
       ref={setWorkspaceLayoutElement}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
-      {embedded ? null : (
+      {embedded || ideColumn ? null : (
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
       )}
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
       <div
         className={cn(
           "flex min-h-0 min-w-0 flex-col overflow-x-hidden",
-          rightPanelMaximized ? "w-0 flex-none" : "flex-1",
+          chatColumnHidden ? "w-0 flex-none" : "flex-1",
         )}
-        data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
+        data-chat-column-maximized-away={chatColumnHidden ? "true" : "false"}
         data-chat-column
         style={
           {
-            "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
+            "--chat-header-height":
+              embedded || ideColumn ? "0px" : "var(--workspace-topbar-height)",
           } as CSSProperties
         }
-        inert={rightPanelMaximized}
+        inert={chatColumnHidden}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
-        {embedded ? null : (
+        {embedded || ideColumn ? null : (
           <header
             ref={threadPanelPopoverAnchorRef}
             data-chat-header
@@ -4405,7 +4431,7 @@ export default function ChatView(props: ChatViewProps) {
                     )}
                   </>
                 );
-                if (embedded || !activeThreadRef) return timelineBody;
+                if (embedded || ideColumn || ideMode || !activeThreadRef) return timelineBody;
                 return (
                   <TrailChatMainStage
                     availableEditors={availableEditors}
@@ -4800,7 +4826,7 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
 
-            {embedded ? null : (
+            {embedded || ideColumn ? null : (
               <>
                 <BranchRestoreConfirmHost
                   threadKey={activeThreadKey}
@@ -4894,12 +4920,13 @@ export default function ChatView(props: ChatViewProps) {
           </ThreadFindCanvas>
         </div>
 
-        {embedded ? null : (
+        {embedded || ideColumn ? null : (
           <ChatTerminalDrawers
-            activeThreadKey={activeThreadKey}
+            drawerRef={drawerRef}
+            project={activeProject}
             activeTerminalOpen={Boolean(terminalUiState.terminalOpen)}
             composerHeight={composerReservedHeight}
-            launchContext={activeTerminalLaunchContext ?? null}
+            launchContext={null}
             onTerminalOpenChange={setTerminalOpenStable}
             toggleShortcutLabel={toggleTerminalShortcutLabel ?? undefined}
             splitShortcutLabel={splitTerminalShortcutLabel ?? undefined}
@@ -4930,7 +4957,7 @@ export default function ChatView(props: ChatViewProps) {
           open={rightPanelOpen}
           keybindings={keybindings}
           getShortcutContext={getShortcutContextStable}
-          maximized={rightPanelMaximized}
+          maximized={rightPanelMaximized || ideRightPanelFillsColumn}
           layoutControls={
             rightPanelOpen ? (
               <div className="mr-px flex items-center gap-1">

@@ -319,6 +319,24 @@
   height: 0.875rem;
 }
 
+[data-trail-agent-ide-toggle] [data-slot="toggle-group"] {
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--sidebar) 70%, black) !important;
+}
+
+[data-trail-agent-ide-toggle] [data-slot="toggle"] {
+  height: 30px;
+  min-height: 30px;
+  gap: 8px;
+  font-size: 14px;
+}
+
+[data-trail-agent-ide-toggle] [data-slot="toggle"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 [data-trail-sidebar-files] {
   display: flex;
   min-height: 0;

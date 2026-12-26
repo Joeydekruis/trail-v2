@@ -120,7 +120,12 @@ import { PreviewImage } from "./PreviewImage";
 import FileBrowserPanel from "./FileBrowserPanel";
 import { FileExplorerPane } from "./FileExplorerPane";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
-import { breadcrumbPathOf, retainedBreadcrumbTrail, trailChildOf } from "./filePath";
+import {
+  breadcrumbPathOf,
+  retainedBreadcrumbTrail,
+  rewritePathPrefix,
+  trailChildOf,
+} from "./filePath";
 import { ChunkedMarkdown } from "./ChunkedMarkdown";
 import { createPositionMemory, PreviewPositionKey, previewPositionKey } from "./previewPosition";
 import { splitMarkdown } from "@t3tools/shared/markdownChunks";
@@ -2441,6 +2446,12 @@ function FilePreviewPanelContent({
                 onOpenFilePreview={(path) => {
                   setRenderMarkdownPreferred(true);
                   onOpenFile(path);
+                }}
+                // TRAIL-PATCH: keep the open preview on the renamed path.
+                onPathRenamed={(from, to) => {
+                  if (relativePath === null) return;
+                  const next = rewritePathPrefix(relativePath, from, to);
+                  if (next !== relativePath) onOpenFile(next);
                 }}
                 answersPanelFind={!previewPath}
                 workspaceMutationId={workspaceMutationId}

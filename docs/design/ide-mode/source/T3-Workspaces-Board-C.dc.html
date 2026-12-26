@@ -1,0 +1,3601 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Trail v2, option C</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+        />
+        <style>
+          html {
+            color-scheme: dark;
+          }
+          * {
+            scrollbar-width: thin;
+            scrollbar-color: #3a3a3a transparent;
+          }
+          body {
+            margin: 0;
+            background: #161616;
+          }
+          button,
+          input,
+          textarea {
+            font-family: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          button:focus-visible,
+          input:focus-visible,
+          textarea:focus-visible {
+            outline: 2px solid #6b8afd;
+            outline-offset: -2px;
+          }
+          .h:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+          }
+          input::placeholder,
+          textarea::placeholder {
+            color: #8a8a8a;
+          }
+          .thumb {
+            transition: transform 0.18s ease;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .thumb {
+              transition: none;
+            }
+          }
+          .mono {
+            font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          width: 100%;
+          height: 100vh;
+          min-width: 1180px;
+          min-height: 700px;
+          display: flex;
+          overflow: hidden;
+          background: #161616;
+          color: #f1f3f7;
+          font-family: -apple-system, BlinkMacSystemFont, &quot;Inter&quot;, system-ui, sans-serif;
+          font-size: 14px;
+          line-height: 20px;
+        "
+      >
+        <nav
+          aria-label="Workspaces"
+          style="
+            position: relative;
+            z-index: 40;
+            width: 64px;
+            flex: 0 0 64px;
+            box-sizing: border-box;
+            background: #0a0a0a;
+            border-right: 1px solid #262626;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0 12px;
+          "
+        >
+          <div
+            style="
+              height: 40px;
+              flex: 0 0 40px;
+              display: flex;
+              align-items: flex-start;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              class="h"
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              onClick="{{toggleSide}}"
+              style="
+                width: 28px;
+                height: 28px;
+                flex: 0 0 28px;
+                padding: 0;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: #a3a3a3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18M16 9l-3 3 3 3"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <div style="height: 11px; flex: 0 0 11px"></div>
+          <div
+            onMouseEnter="{{w0.enter}}"
+            onMouseLeave="{{w0.leave}}"
+            onFocus="{{w0.enter}}"
+            style="
+              position: relative;
+              width: 64px;
+              height: 58px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              aria-label="trail-v2"
+              style="
+                width: 50px;
+                height: 50px;
+                padding: 0;
+                border: 0;
+                border-radius: 12px;
+                background: #2a2a2a;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <span
+                style="
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 8px;
+                  background: #2563eb;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                >T3</span
+              ></button
+            ><sc-if value="{{w0.busy}}" hint-placeholder-val="{{ false }}"
+              ><span
+                style="
+                  position: absolute;
+                  right: 1px;
+                  top: 0;
+                  display: flex;
+                  gap: 2px;
+                  pointer-events: none;
+                "
+                ><sc-if value="{{w0.working}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w0.working}} working"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #93c5fd;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w0.working}}</span
+                  ></sc-if
+                ><sc-if value="{{w0.done}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w0.done}} done"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #86efac;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w0.done}}</span
+                  ></sc-if
+                ></span
+              ></sc-if
+            ><sc-if value="{{w0.open}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 58px; top: 0; padding-left: 10px; z-index: 60">
+                <div
+                  role="dialog"
+                  aria-label="trail-v2 chats"
+                  style="
+                    width: 300px;
+                    box-sizing: border-box;
+                    padding: 6px;
+                    border: 1px solid #2c2c2c;
+                    border-radius: 12px;
+                    background: #1c1c1c;
+                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+                    text-align: left;
+                  "
+                >
+                  <div
+                    style="padding: 6px 8px 4px; font-size: 13px; font-weight: 600; color: #f1f3f7"
+                  >
+                    trail-v2
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 12px;
+                      padding: 0 8px 8px;
+                      border-bottom: 1px solid #2c2c2c;
+                    "
+                  >
+                    <sc-for list="{{w0.stats}}" as="t"
+                      ><span
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 6px;
+                          font-size: 12px;
+                          color: #a3a3a3;
+                        "
+                        ><span style="{{t.dot}}"></span>{{t.text}}</span
+                      ></sc-for
+                    >
+                  </div>
+                  <sc-for list="{{w0.chats}}" as="c"
+                    ><button
+                      type="button"
+                      class="h"
+                      onClick="{{c.pick}}"
+                      style="
+                        width: 100%;
+                        border: 0;
+                        border-radius: 8px;
+                        background: transparent;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 7px 8px;
+                        text-align: left;
+                      "
+                    >
+                      <span style="{{c.dot}}"></span
+                      ><span
+                        style="
+                          flex: 1;
+                          min-width: 0;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          white-space: nowrap;
+                          font-size: 13px;
+                          color: #e8e8ea;
+                        "
+                        >{{c.title}}</span
+                      ><span style="{{c.metaStyle}}">{{c.meta}}</span>
+                    </button></sc-for
+                  >
+                  <sc-if value="{{w0.empty}}" hint-placeholder-val="{{ false }}"
+                    ><div style="padding: 10px 8px 6px; font-size: 13px; color: #8a8a8a">
+                      No active chats
+                    </div></sc-if
+                  >
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <div
+            onMouseEnter="{{w1.enter}}"
+            onMouseLeave="{{w1.leave}}"
+            onFocus="{{w1.enter}}"
+            style="
+              position: relative;
+              width: 64px;
+              height: 58px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              aria-label="ai-trading-system"
+              style="
+                width: 50px;
+                height: 50px;
+                padding: 0;
+                border: 0;
+                border-radius: 12px;
+                background: #1b1b1b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <span
+                style="
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 8px;
+                  background: #2a1a4a;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                ><svg
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  style="color: #a855f7"
+                >
+                  <path d="M13 2L4 14h7l-1 8 10-13h-7z"></path></svg
+              ></span></button
+            ><sc-if value="{{w1.busy}}" hint-placeholder-val="{{ false }}"
+              ><span
+                style="
+                  position: absolute;
+                  right: 1px;
+                  top: 0;
+                  display: flex;
+                  gap: 2px;
+                  pointer-events: none;
+                "
+                ><sc-if value="{{w1.working}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w1.working}} working"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #93c5fd;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w1.working}}</span
+                  ></sc-if
+                ><sc-if value="{{w1.done}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w1.done}} done"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #86efac;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w1.done}}</span
+                  ></sc-if
+                ></span
+              ></sc-if
+            ><sc-if value="{{w1.open}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 58px; top: 0; padding-left: 10px; z-index: 60">
+                <div
+                  role="dialog"
+                  aria-label="ai-trading-system chats"
+                  style="
+                    width: 300px;
+                    box-sizing: border-box;
+                    padding: 6px;
+                    border: 1px solid #2c2c2c;
+                    border-radius: 12px;
+                    background: #1c1c1c;
+                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+                    text-align: left;
+                  "
+                >
+                  <div
+                    style="padding: 6px 8px 4px; font-size: 13px; font-weight: 600; color: #f1f3f7"
+                  >
+                    ai-trading-system
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 12px;
+                      padding: 0 8px 8px;
+                      border-bottom: 1px solid #2c2c2c;
+                    "
+                  >
+                    <sc-for list="{{w1.stats}}" as="t"
+                      ><span
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 6px;
+                          font-size: 12px;
+                          color: #a3a3a3;
+                        "
+                        ><span style="{{t.dot}}"></span>{{t.text}}</span
+                      ></sc-for
+                    >
+                  </div>
+                  <sc-for list="{{w1.chats}}" as="c"
+                    ><button
+                      type="button"
+                      class="h"
+                      onClick="{{c.pick}}"
+                      style="
+                        width: 100%;
+                        border: 0;
+                        border-radius: 8px;
+                        background: transparent;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 7px 8px;
+                        text-align: left;
+                      "
+                    >
+                      <span style="{{c.dot}}"></span
+                      ><span
+                        style="
+                          flex: 1;
+                          min-width: 0;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          white-space: nowrap;
+                          font-size: 13px;
+                          color: #e8e8ea;
+                        "
+                        >{{c.title}}</span
+                      ><span style="{{c.metaStyle}}">{{c.meta}}</span>
+                    </button></sc-for
+                  >
+                  <sc-if value="{{w1.empty}}" hint-placeholder-val="{{ false }}"
+                    ><div style="padding: 10px 8px 6px; font-size: 13px; color: #8a8a8a">
+                      No active chats
+                    </div></sc-if
+                  >
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <div
+            onMouseEnter="{{w2.enter}}"
+            onMouseLeave="{{w2.leave}}"
+            onFocus="{{w2.enter}}"
+            style="
+              position: relative;
+              width: 64px;
+              height: 58px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              aria-label="Workspace 3"
+              style="
+                width: 50px;
+                height: 50px;
+                padding: 0;
+                border: 0;
+                border-radius: 12px;
+                background: #1b1b1b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <span
+                style="
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 8px;
+                  background: #8b5cf6;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14"></path></svg
+              ></span></button
+            ><sc-if value="{{w2.busy}}" hint-placeholder-val="{{ false }}"
+              ><span
+                style="
+                  position: absolute;
+                  right: 1px;
+                  top: 0;
+                  display: flex;
+                  gap: 2px;
+                  pointer-events: none;
+                "
+                ><sc-if value="{{w2.working}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w2.working}} working"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #93c5fd;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w2.working}}</span
+                  ></sc-if
+                ><sc-if value="{{w2.done}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w2.done}} done"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #86efac;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w2.done}}</span
+                  ></sc-if
+                ></span
+              ></sc-if
+            ><sc-if value="{{w2.open}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 58px; top: 0; padding-left: 10px; z-index: 60">
+                <div
+                  role="dialog"
+                  aria-label="Workspace 3 chats"
+                  style="
+                    width: 300px;
+                    box-sizing: border-box;
+                    padding: 6px;
+                    border: 1px solid #2c2c2c;
+                    border-radius: 12px;
+                    background: #1c1c1c;
+                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+                    text-align: left;
+                  "
+                >
+                  <div
+                    style="padding: 6px 8px 4px; font-size: 13px; font-weight: 600; color: #f1f3f7"
+                  >
+                    Workspace 3
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 12px;
+                      padding: 0 8px 8px;
+                      border-bottom: 1px solid #2c2c2c;
+                    "
+                  >
+                    <sc-for list="{{w2.stats}}" as="t"
+                      ><span
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 6px;
+                          font-size: 12px;
+                          color: #a3a3a3;
+                        "
+                        ><span style="{{t.dot}}"></span>{{t.text}}</span
+                      ></sc-for
+                    >
+                  </div>
+                  <sc-for list="{{w2.chats}}" as="c"
+                    ><button
+                      type="button"
+                      class="h"
+                      onClick="{{c.pick}}"
+                      style="
+                        width: 100%;
+                        border: 0;
+                        border-radius: 8px;
+                        background: transparent;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 7px 8px;
+                        text-align: left;
+                      "
+                    >
+                      <span style="{{c.dot}}"></span
+                      ><span
+                        style="
+                          flex: 1;
+                          min-width: 0;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          white-space: nowrap;
+                          font-size: 13px;
+                          color: #e8e8ea;
+                        "
+                        >{{c.title}}</span
+                      ><span style="{{c.metaStyle}}">{{c.meta}}</span>
+                    </button></sc-for
+                  >
+                  <sc-if value="{{w2.empty}}" hint-placeholder-val="{{ false }}"
+                    ><div style="padding: 10px 8px 6px; font-size: 13px; color: #8a8a8a">
+                      No active chats
+                    </div></sc-if
+                  >
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <div
+            onMouseEnter="{{w3.enter}}"
+            onMouseLeave="{{w3.leave}}"
+            onFocus="{{w3.enter}}"
+            style="
+              position: relative;
+              width: 64px;
+              height: 58px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              aria-label="Workspace 4"
+              style="
+                width: 50px;
+                height: 50px;
+                padding: 0;
+                border: 0;
+                border-radius: 12px;
+                background: #1b1b1b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <span
+                style="
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 8px;
+                  background: #60a5fa;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5"></path></svg
+              ></span></button
+            ><sc-if value="{{w3.busy}}" hint-placeholder-val="{{ false }}"
+              ><span
+                style="
+                  position: absolute;
+                  right: 1px;
+                  top: 0;
+                  display: flex;
+                  gap: 2px;
+                  pointer-events: none;
+                "
+                ><sc-if value="{{w3.working}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w3.working}} working"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #93c5fd;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w3.working}}</span
+                  ></sc-if
+                ><sc-if value="{{w3.done}}" hint-placeholder-val="{{ false }}"
+                  ><span
+                    aria-label="{{w3.done}} done"
+                    style="
+                      min-width: 15px;
+                      height: 15px;
+                      box-sizing: border-box;
+                      padding: 0 3px;
+                      border-radius: 9px;
+                      background: #86efac;
+                      color: #0b1220;
+                      font-size: 9px;
+                      line-height: 15px;
+                      font-weight: 700;
+                      text-align: center;
+                    "
+                    >{{w3.done}}</span
+                  ></sc-if
+                ></span
+              ></sc-if
+            ><sc-if value="{{w3.open}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 58px; top: 0; padding-left: 10px; z-index: 60">
+                <div
+                  role="dialog"
+                  aria-label="Workspace 4 chats"
+                  style="
+                    width: 300px;
+                    box-sizing: border-box;
+                    padding: 6px;
+                    border: 1px solid #2c2c2c;
+                    border-radius: 12px;
+                    background: #1c1c1c;
+                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+                    text-align: left;
+                  "
+                >
+                  <div
+                    style="padding: 6px 8px 4px; font-size: 13px; font-weight: 600; color: #f1f3f7"
+                  >
+                    Workspace 4
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 12px;
+                      padding: 0 8px 8px;
+                      border-bottom: 1px solid #2c2c2c;
+                    "
+                  >
+                    <sc-for list="{{w3.stats}}" as="t"
+                      ><span
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 6px;
+                          font-size: 12px;
+                          color: #a3a3a3;
+                        "
+                        ><span style="{{t.dot}}"></span>{{t.text}}</span
+                      ></sc-for
+                    >
+                  </div>
+                  <sc-for list="{{w3.chats}}" as="c"
+                    ><button
+                      type="button"
+                      class="h"
+                      onClick="{{c.pick}}"
+                      style="
+                        width: 100%;
+                        border: 0;
+                        border-radius: 8px;
+                        background: transparent;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 7px 8px;
+                        text-align: left;
+                      "
+                    >
+                      <span style="{{c.dot}}"></span
+                      ><span
+                        style="
+                          flex: 1;
+                          min-width: 0;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          white-space: nowrap;
+                          font-size: 13px;
+                          color: #e8e8ea;
+                        "
+                        >{{c.title}}</span
+                      ><span style="{{c.metaStyle}}">{{c.meta}}</span>
+                    </button></sc-for
+                  >
+                  <sc-if value="{{w3.empty}}" hint-placeholder-val="{{ false }}"
+                    ><div style="padding: 10px 8px 6px; font-size: 13px; color: #8a8a8a">
+                      No active chats
+                    </div></sc-if
+                  >
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <button
+            type="button"
+            class="h"
+            aria-label="Add workspace"
+            title="Add workspace"
+            style="
+              width: 28px;
+              height: 28px;
+              flex: 0 0 28px;
+              padding: 0;
+              border: 0;
+              border-radius: 7px;
+              background: transparent;
+              color: #a3a3a3;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </button>
+          <div style="flex: 1"></div>
+          <div
+            style="
+              width: 38px;
+              height: 38px;
+              border-radius: 12px;
+              background: #1b1b1b;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              class="h"
+              aria-label="Settings"
+              title="Settings"
+              style="
+                width: 28px;
+                height: 28px;
+                flex: 0 0 28px;
+                padding: 0;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: #a3a3a3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </nav>
+
+        <sc-if value="{{sideOpen}}" hint-placeholder-val="{{ true }}">
+          <aside
+            aria-label="Sidebar"
+            style="
+              width: 372px;
+              flex: 0 0 372px;
+              box-sizing: border-box;
+              background: #181818;
+              border-right: 1px solid #262626;
+              display: flex;
+              flex-direction: column;
+              min-height: 0;
+            "
+          >
+            <div
+              style="
+                height: 54px;
+                flex: 0 0 54px;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                padding: 0 12px 0 10px;
+              "
+            >
+              <div
+                role="tablist"
+                aria-label="Agent or IDE mode"
+                style="
+                  position: relative;
+                  flex: 1;
+                  min-width: 0;
+                  display: flex;
+                  height: 38px;
+                  box-sizing: border-box;
+                  margin-right: 6px;
+                  padding: 3px;
+                  border-radius: 11px;
+                  background: #0d0d0d;
+                "
+              >
+                <span class="thumb" aria-hidden="true" style="{{thumbStyle}}"></span>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="{{isChats}}"
+                  title="Agent mode"
+                  onClick="{{showChats}}"
+                  style="{{chatsTabStyle}}"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M14 9a2 2 0 0 1-2 2H7l-4 3V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2zM17 9h2a2 2 0 0 1 2 2v10l-4-3h-5a2 2 0 0 1-2-2v-1"
+                    ></path></svg
+                  ><span>Agent</span
+                  ><span
+                    title="1 chat working"
+                    style="width: 7px; height: 7px; border-radius: 9px; background: #60a5fa"
+                  ></span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="{{isFiles}}"
+                  title="IDE mode"
+                  onClick="{{showFiles}}"
+                  style="{{filesTabStyle}}"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg
+                  ><span>IDE</span
+                  ><span
+                    title="Changed files"
+                    style="
+                      min-width: 18px;
+                      height: 18px;
+                      padding: 0 5px;
+                      box-sizing: border-box;
+                      border-radius: 6px;
+                      background: rgba(245, 185, 66, 0.16);
+                      color: #f5b942;
+                      font-size: 11px;
+                      line-height: 18px;
+                      font-weight: 600;
+                    "
+                    >{{changedCount}}</span
+                  >
+                </button>
+              </div>
+              <button
+                type="button"
+                class="h"
+                aria-label="Back"
+                title="Back"
+                style="
+                  width: 28px;
+                  height: 28px;
+                  flex: 0 0 28px;
+                  padding: 0;
+                  border: 0;
+                  border-radius: 7px;
+                  background: transparent;
+                  color: #a3a3a3;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M19 12H5M11 6l-6 6 6 6"></path>
+                </svg></button
+              ><button
+                type="button"
+                class="h"
+                aria-label="Forward"
+                title="Forward"
+                style="
+                  width: 28px;
+                  height: 28px;
+                  flex: 0 0 28px;
+                  padding: 0;
+                  border: 0;
+                  border-radius: 7px;
+                  background: transparent;
+                  color: #a3a3a3;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
+            <sc-if value="{{isChats}}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 0 10px 8px; border-bottom: 1px solid #262626">
+                <div
+                  style="
+                    height: 36px;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 0 9px;
+                    color: #a3a3a3;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"></path></svg
+                  >Dashboard
+                </div>
+                <div
+                  style="
+                    height: 36px;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 0 9px;
+                    color: #a3a3a3;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM12 12h.01"></path></svg
+                  >Issues
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isChats}}" hint-placeholder-val="{{ false }}">
+              <div
+                style="
+                  height: 44px;
+                  flex: 0 0 44px;
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 0 12px 0 19px;
+                "
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg
+                ><span style="flex: 1; color: #d4d4d4">Search</span
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="New chat"
+                  title="New chat"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+              <div
+                style="
+                  flex: 1;
+                  min-height: 0;
+                  overflow-y: auto;
+                  padding: 6px 9px;
+                  display: flex;
+                  flex-direction: column;
+                  gap: 2px;
+                "
+              >
+                <div
+                  style="
+                    height: 36px;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 0 10px;
+                    color: #d4d4d4;
+                  "
+                >
+                  <span
+                    style="
+                      width: 16px;
+                      height: 16px;
+                      border-radius: 4px;
+                      background: #2563eb;
+                      font-size: 9px;
+                      font-weight: 700;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: #fff;
+                    "
+                    >T3</span
+                  ><span style="flex: 1">trail-v2</span
+                  ><span style="display: flex; color: #a3a3a3"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6"></path></svg
+                  ></span>
+                </div>
+                <sc-for list="{{chats}}" as="c" hint-placeholder-count="2"
+                  ><button type="button" class="h" onClick="{{c.pick}}" style="{{c.style}}">
+                    <span
+                      style="
+                        flex: 1;
+                        min-width: 0;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                        text-align: left;
+                      "
+                      >{{c.title}}</span
+                    ><span style="{{c.stStyle}}">{{c.st}}</span>
+                  </button></sc-for
+                >
+              </div>
+              <div
+                style="
+                  height: 40px;
+                  flex: 0 0 40px;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  padding: 0 20px;
+                  font-size: 13px;
+                  color: #d4d4d4;
+                "
+              >
+                <span style="flex: 1">Settled</span><span style="color: #a3a3a3">4</span
+                ><svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 6l6 6-6 6"></path>
+                </svg>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isFiles}}" hint-placeholder-val="{{ true }}">
+              <div
+                style="
+                  height: 32px;
+                  flex: 0 0 32px;
+                  display: flex;
+                  align-items: center;
+                  gap: 2px;
+                  padding: 0 8px 0 14px;
+                "
+              >
+                <span
+                  style="
+                    flex: 1;
+                    min-width: 0;
+                    display: flex;
+                    align-items: baseline;
+                    gap: 8px;
+                    white-space: nowrap;
+                  "
+                  ><b
+                    style="
+                      font-weight: 700;
+                      font-size: 11px;
+                      letter-spacing: 0.04em;
+                      text-transform: uppercase;
+                    "
+                    >trail-v2</b
+                  ><span class="mono" style="font-size: 12px; color: #8f8f8f">main</span></span
+                >
+                <button
+                  type="button"
+                  class="h"
+                  aria-label="Search files"
+                  title="Search files"
+                  aria-pressed="{{searchOpen}}"
+                  onClick="{{toggleSearch}}"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path>
+                  </svg></button
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="New file"
+                  title="New file"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M14 3H6v18h12V7zM12 11v6M9 14h6"></path>
+                  </svg></button
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="New folder"
+                  title="New folder"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v5M9.5 13.5h5"
+                    ></path>
+                  </svg></button
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="Refresh"
+                  title="Refresh"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"
+                    ></path>
+                  </svg></button
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="Collapse all folders"
+                  title="Collapse all folders"
+                  onClick="{{collapseAll}}"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 8h12v12H8zM4 16V4h12M11 14h6"></path>
+                  </svg>
+                </button>
+              </div>
+              <sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}"
+                ><div style="padding: 2px 10px 6px">
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      padding: 0 8px;
+                      border-radius: 5px;
+                      border: 1px solid #2c2c2c;
+                      background: #141414;
+                      color: #8a8a8a;
+                    "
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg
+                    ><input
+                      aria-label="Search files"
+                      placeholder="Search files"
+                      value="{{query}}"
+                      onChange="{{setQuery}}"
+                      style="
+                        flex: 1;
+                        min-width: 0;
+                        border: 0;
+                        background: transparent;
+                        color: #f1f3f7;
+                        font-size: 14px;
+                        outline: none;
+                      "
+                    />
+                  </div></div
+              ></sc-if>
+              <div
+                style="
+                  flex: 1;
+                  min-height: 0;
+                  overflow-y: auto;
+                  padding: 0 0 10px;
+                  display: flex;
+                  flex-direction: column;
+                "
+              >
+                <sc-for list="{{rows}}" as="r" hint-placeholder-count="20"
+                  ><button type="button" class="h" onClick="{{r.pick}}" style="{{r.style}}">
+                    <sc-for list="{{r.guides}}" as="g" hint-placeholder-count="1"
+                      ><span
+                        aria-hidden="true"
+                        style="
+                          flex: 0 0 14px;
+                          height: 22px;
+                          box-sizing: border-box;
+                          margin-right: -6px;
+                          border-left: 1px solid #2e2e2e;
+                          transform: translateX(6px);
+                        "
+                      ></span
+                    ></sc-for>
+                    <span aria-hidden="true" style="{{r.chevStyle}}"
+                      ><svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M9 6l6 6-6 6"></path></svg
+                    ></span>
+                    <sc-if value="{{r.isFile}}" hint-placeholder-val="{{ false }}"
+                      ><span aria-hidden="true" style="{{r.glyphStyle}}"
+                        ><sc-if value="{{r.isText}}">{{r.glyph}}</sc-if
+                        ><sc-if value="{{r.isReact}}"
+                          ><svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            style="vertical-align: middle"
+                          >
+                            <ellipse cx="12" cy="12" rx="10.5" ry="4"></ellipse>
+                            <ellipse
+                              cx="12"
+                              cy="12"
+                              rx="10.5"
+                              ry="4"
+                              transform="rotate(60 12 12)"
+                            ></ellipse>
+                            <ellipse
+                              cx="12"
+                              cy="12"
+                              rx="10.5"
+                              ry="4"
+                              transform="rotate(120 12 12)"
+                            ></ellipse></svg></sc-if></span
+                    ></sc-if>
+                    <span style="{{r.nameStyle}}">{{r.name}}</span><span style="flex: 1"></span
+                    ><span class="mono" style="{{r.badgeStyle}}">{{r.badge}}</span>
+                  </button></sc-for
+                >
+                <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}"
+                  ><span style="padding: 8px 10px; color: #8a8a8a; font-size: 13px"
+                    >No files match</span
+                  ></sc-if
+                >
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isChats}}" hint-placeholder-val="{{ false }}">
+              <div
+                style="
+                  height: 50px;
+                  flex: 0 0 50px;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  padding: 0 12px;
+                "
+              >
+                <button
+                  type="button"
+                  class="h"
+                  aria-label="Settings"
+                  title="Settings"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+                    ></path>
+                  </svg></button
+                ><sc-if value="{{isChats}}" hint-placeholder-val="{{ false }}"
+                  ><button
+                    type="button"
+                    class="h"
+                    aria-label="Pull requests"
+                    title="Pull requests"
+                    style="
+                      width: 28px;
+                      height: 28px;
+                      flex: 0 0 28px;
+                      padding: 0;
+                      border: 0;
+                      border-radius: 7px;
+                      background: transparent;
+                      color: #a3a3a3;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 7v10M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17v-7a3 3 0 0 0-3-3h-3M14 4l-2 3 2 3"
+                      ></path>
+                    </svg></button
+                  ><button
+                    type="button"
+                    class="h"
+                    aria-label="Issues"
+                    title="Issues"
+                    style="
+                      width: 28px;
+                      height: 28px;
+                      flex: 0 0 28px;
+                      padding: 0;
+                      border: 0;
+                      border-radius: 7px;
+                      background: transparent;
+                      color: #a3a3a3;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM12 12h.01"></path>
+                    </svg></button
+                  ><button
+                    type="button"
+                    class="h"
+                    aria-label="Usage"
+                    title="Usage"
+                    style="
+                      width: 28px;
+                      height: 28px;
+                      flex: 0 0 28px;
+                      padding: 0;
+                      border: 0;
+                      border-radius: 7px;
+                      background: transparent;
+                      color: #a3a3a3;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 20V10M12 20V4M6 20v-6"></path>
+                    </svg></button></sc-if
+                ><span style="flex: 1"></span
+                ><button
+                  type="button"
+                  class="h"
+                  aria-label="Update available"
+                  title="Update available"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    flex: 0 0 28px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 7px;
+                    background: transparent;
+                    color: #a3a3a3;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM12 16V8M8.5 11.5L12 8l3.5 3.5"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+            </sc-if>
+          </aside>
+        </sc-if>
+
+        <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <header
+            style="
+              height: 54px;
+              flex: 0 0 54px;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              padding: 0 14px 0 20px;
+              background: #141414;
+              border-bottom: 1px solid #222;
+            "
+          >
+            <span
+              style="
+                width: 15px;
+                height: 15px;
+                border-radius: 4px;
+                background: #2563eb;
+                font-size: 8px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+              >T3</span
+            ><span style="color: #a3a3a3">trail-v2</span><span style="color: #737373">/</span
+            ><span
+              style="
+                flex: 1;
+                min-width: 0;
+                font-weight: 500;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              >{{title}}</span
+            >
+            <span
+              style="
+                width: 28px;
+                height: 28px;
+                border-radius: 7px;
+                background: #2a2a2a;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+              ><svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h8M8 12h8M8 16h5"
+                ></path></svg></span
+            ><button
+              type="button"
+              class="h"
+              aria-label="Toggle bottom panel"
+              title="Toggle bottom panel"
+              style="
+                width: 28px;
+                height: 28px;
+                flex: 0 0 28px;
+                padding: 0;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: #a3a3a3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 15h18"
+                ></path>
+              </svg></button
+            ><button
+              type="button"
+              class="h"
+              aria-label="Toggle right panel"
+              title="Toggle right panel"
+              onClick="{{toggleDock}}"
+              style="
+                width: 28px;
+                height: 28px;
+                flex: 0 0 28px;
+                padding: 0;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: #a3a3a3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v18"
+                ></path>
+              </svg>
+            </button>
+          </header>
+          <div style="flex: 1; min-height: 0; display: flex">
+            <sc-if value="{{isChats}}" hint-placeholder-val="{{ false }}">
+              <section
+                aria-label="Conversation"
+                style="
+                  flex: 1;
+                  min-width: 0;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                "
+              >
+                <div
+                  style="
+                    flex: 1;
+                    min-height: 0;
+                    overflow: hidden;
+                    width: 100%;
+                    max-width: 736px;
+                    display: flex;
+                    flex-direction: column;
+                    padding-top: 20px;
+                  "
+                >
+                  <div
+                    style="
+                      align-self: flex-end;
+                      max-width: 590px;
+                      box-sizing: border-box;
+                      padding: 16px 12px 14px;
+                      border-radius: 14px;
+                      background: #2a2a2a;
+                      line-height: 23px;
+                    "
+                  >
+                    Because we have grouped all chats already on repository (in the left sidebar)
+                    it's not necessary to group it as well inside the chats parts. So remove the
+                    grouping there, just show chats under each other
+                  </div>
+                  <div
+                    style="
+                      margin-top: 48px;
+                      padding: 0 4px 10px;
+                      border-bottom: 1px solid #262626;
+                      color: #a3a3a3;
+                    "
+                  >
+                    Working for 6m 21s
+                  </div>
+                  <div style="padding-top: 6px; display: flex; flex-direction: column">
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >The user wants me to remove the grouping of chats by repository in the
+                        chats section of the sidebar.</span
+                      >
+                    </div>
+                    <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                      I'll find where the Chats list groups threads by repository, then flatten that
+                      list so chats appear one after another.
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >Read 1 file and searched code 5 times</span
+                      >
+                    </div>
+                    <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                      The screenshot matches Trail’s Chats panel. I’ll inspect how that list is
+                      built and whether it still groups threads by repository.
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >Searched code 8 times and read 4 files</span
+                      >
+                    </div>
+                    <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                      The screenshot shows a repository folder row in the Chats list. I’ll inspect
+                      how that folder grouping is rendered so it can be removed.
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >Read 64 files, ran 1 command, and performed 67 other actions</span
+                      >
+                    </div>
+                    <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                      The Chats list is still using project folders because boring sidebar is on.
+                      I’ll flatten that list so chats sit under each other, since the project rail
+                      already groups by repository.
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >Snapshot with image.</span
+                      >
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        height: 28px;
+                        padding: 0 4px;
+                        color: #a3a3a3;
+                      "
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+                        ></path></svg
+                      ><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                        >Evaluating script in the preview browser</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    width: 100%;
+                    max-width: 736px;
+                    flex: 0 0 112px;
+                    margin: 12px 0 20px;
+                    box-sizing: border-box;
+                    border: 1px solid #2c2c2c;
+                    border-radius: 20px;
+                    background: #191919;
+                    padding: 16px 10px 10px 16px;
+                    display: flex;
+                    flex-direction: column;
+                  "
+                >
+                  <textarea
+                    aria-label="Message"
+                    value="{{draft}}"
+                    onChange="{{setDraft}}"
+                    placeholder="Ask anything. @ files, $ skills, / commands"
+                    style="
+                      flex: 1;
+                      resize: none;
+                      border: 0;
+                      background: transparent;
+                      color: #f1f3f7;
+                      font-size: 14px;
+                      line-height: 22px;
+                      padding: 0;
+                      outline: none;
+                    "
+                  ></textarea>
+                  <div style="display: flex; align-items: center; gap: 12px; color: #a3a3a3">
+                    <button
+                      type="button"
+                      class="h"
+                      aria-label="Attach file"
+                      title="Attach file"
+                      style="
+                        width: 28px;
+                        height: 28px;
+                        flex: 0 0 28px;
+                        padding: 0;
+                        border: 0;
+                        border-radius: 7px;
+                        background: transparent;
+                        color: #a3a3a3;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"
+                        ></path>
+                      </svg></button
+                    ><span style="flex: 1"></span><span style="color: #f1f3f7">Auto</span
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"
+                      ></path></svg
+                    ><button
+                      type="button"
+                      aria-label="Stop"
+                      style="
+                        width: 32px;
+                        height: 32px;
+                        border: 0;
+                        border-radius: 99px;
+                        background: #e26464;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <span
+                        style="width: 10px; height: 10px; border-radius: 2px; background: #fff"
+                      ></span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+              <aside
+                aria-label="Thread details"
+                style="
+                  width: 294px;
+                  flex: 0 0 294px;
+                  box-sizing: border-box;
+                  padding: 12px 12px 0 4px;
+                "
+              >
+                <div
+                  style="
+                    border: 1px solid #2c2c2c;
+                    border-radius: 16px;
+                    background: #191919;
+                    padding: 8px 0;
+                  "
+                >
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 5h16v11H4zM2 20h20"></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                      >Joey’s MacBook Pro</span
+                    ><span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                        ></path></svg
+                    ></span>
+                  </div>
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"
+                        ></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap">Open in Cursor</span
+                    ><span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6"></path></svg
+                    ></span>
+                  </div>
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M15 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"
+                        ></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap">Actions</span
+                    ><span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6"></path></svg
+                    ></span>
+                  </div>
+                  <div style="height: 1px; background: #2c2c2c; margin: 8px 0"></div>
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M6 7v10M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17v-7a3 3 0 0 0-3-3h-3M14 4l-2 3 2 3"
+                        ></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap">main</span
+                    ><span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6"></path></svg
+                    ></span>
+                  </div>
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 16V6M8 10l4-4 4 4M5 20h14"></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                      >Commit &amp; push</span
+                    ><span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6"></path></svg
+                    ></span>
+                  </div>
+                  <div
+                    style="
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 0 20px;
+                    "
+                  >
+                    <span style="display: flex; color: #a3a3a3"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 3H6v18h12V7zM12 9v6M9 12h6M9 18h6"></path></svg></span
+                    ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                      >Changes
+                      <span style="color: #8a8a8a; font-size: 13px">vs origin/main</span></span
+                    ><span style="white-space: nowrap; font-size: 13px"
+                      ><span style="color: #34d399">+65</span>
+                      <span style="color: #f87171">−15</span></span
+                    >
+                  </div>
+                </div>
+              </aside>
+            </sc-if>
+            <sc-if value="{{isFiles}}" hint-placeholder-val="{{ true }}">
+              <section
+                aria-label="Editor"
+                style="
+                  flex: 1;
+                  min-width: 0;
+                  display: flex;
+                  flex-direction: column;
+                  background: #141414;
+                "
+              >
+                <sc-if value="{{hasTabs}}" hint-placeholder-val="{{ true }}">
+                  <div
+                    role="tablist"
+                    aria-label="Open files"
+                    style="
+                      height: 40px;
+                      flex: 0 0 40px;
+                      display: flex;
+                      align-items: center;
+                      gap: 4px;
+                      padding: 0 14px;
+                      border-bottom: 1px solid #222;
+                      overflow: hidden;
+                    "
+                  >
+                    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="1"
+                      ><div style="{{t.style}}">
+                        <button
+                          type="button"
+                          role="tab"
+                          onClick="{{t.pick}}"
+                          style="
+                            border: 0;
+                            background: transparent;
+                            color: inherit;
+                            padding: 0;
+                            font-size: 13px;
+                            display: flex;
+                            gap: 8px;
+                            align-items: center;
+                          "
+                        >
+                          <span aria-hidden="true" style="{{t.glyphStyle}}">{{t.glyph}}</span
+                          >{{t.name}}</button
+                        ><button
+                          type="button"
+                          class="h"
+                          aria-label="Close tab"
+                          onClick="{{t.close}}"
+                          style="
+                            width: 18px;
+                            height: 18px;
+                            padding: 0;
+                            border: 0;
+                            border-radius: 4px;
+                            background: transparent;
+                            color: #8a8a8a;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          "
+                        >
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                          </svg>
+                        </button></div
+                    ></sc-for>
+                  </div>
+                </sc-if>
+
+                <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+                  <sc-if value="{{inFile}}" hint-placeholder-val="{{ false }}">
+                    <div
+                      style="
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        min-height: 0;
+                      "
+                    >
+                      <div
+                        class="mono"
+                        style="
+                          height: 34px;
+                          flex: 0 0 34px;
+                          display: flex;
+                          align-items: center;
+                          padding: 0 20px;
+                          font-size: 12px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        {{path}}
+                      </div>
+                      <div
+                        class="mono"
+                        style="
+                          flex: 1;
+                          min-height: 0;
+                          overflow: auto;
+                          font-size: 13px;
+                          line-height: 21px;
+                        "
+                      >
+                        <sc-for list="{{lines}}" as="l" hint-placeholder-count="8"
+                          ><div style="display: flex">
+                            <span
+                              style="
+                                flex: 0 0 52px;
+                                text-align: right;
+                                padding-right: 18px;
+                                color: #6b6b6b;
+                              "
+                              >{{l.no}}</span
+                            ><span style="white-space: pre">{{l.text}}</span>
+                          </div></sc-for
+                        >
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{noFile}}" hint-placeholder-val="{{ false }}"
+                    ><div
+                      style="
+                        flex: 1;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: #8a8a8a;
+                      "
+                    >
+                      Pick a file on the left
+                    </div></sc-if
+                  >
+                </div>
+              </section>
+              <sc-if value="{{dockOpen}}" hint-placeholder-val="{{ true }}">
+                <section
+                  aria-label="Chat"
+                  style="
+                    width: 440px;
+                    flex: 0 0 440px;
+                    box-sizing: border-box;
+                    border-left: 1px solid #262626;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    min-height: 0;
+                  "
+                >
+                  <div
+                    style="
+                      width: 100%;
+                      box-sizing: border-box;
+                      height: 40px;
+                      flex: 0 0 40px;
+                      display: flex;
+                      align-items: center;
+                      gap: 4px;
+                      padding: 0 8px;
+                      border-bottom: 1px solid #222;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="h"
+                      onClick="{{toggleThreads}}"
+                      aria-expanded="{{threadsOpen}}"
+                      style="
+                        flex: 1;
+                        min-width: 0;
+                        height: 30px;
+                        border: 0;
+                        border-radius: 8px;
+                        background: transparent;
+                        color: #f1f3f7;
+                        font-size: 13px;
+                        font-weight: 500;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 0 8px;
+                      "
+                    >
+                      <span
+                        style="
+                          min-width: 0;
+                          overflow: hidden;
+                          white-space: nowrap;
+                          text-overflow: ellipsis;
+                        "
+                        >{{dockTitle}}</span
+                      ><span style="display: flex; color: #a3a3a3"
+                        ><svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 9l6 6 6-6"></path></svg
+                      ></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="h"
+                      aria-label="New chat"
+                      title="New chat"
+                      style="
+                        width: 28px;
+                        height: 28px;
+                        flex: 0 0 28px;
+                        padding: 0;
+                        border: 0;
+                        border-radius: 7px;
+                        background: transparent;
+                        color: #a3a3a3;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 5v14M5 12h14"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <div style="width: 100%; display: flex; flex-direction: column">
+                    <sc-if value="{{threadsOpen}}" hint-placeholder-val="{{ false }}"
+                      ><div
+                        style="
+                          margin: 6px 12px 0;
+                          padding: 4px;
+                          border: 1px solid #2c2c2c;
+                          border-radius: 10px;
+                          background: #202020;
+                          display: flex;
+                          flex-direction: column;
+                        "
+                      >
+                        <sc-for list="{{threadMenu}}" as="c" hint-placeholder-count="2"
+                          ><button type="button" class="h" onClick="{{c.pick}}" style="{{c.style}}">
+                            <span
+                              style="
+                                flex: 1;
+                                min-width: 0;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                white-space: nowrap;
+                                text-align: left;
+                              "
+                              >{{c.title}}</span
+                            ><span style="{{c.stStyle}}">{{c.st}}</span>
+                          </button></sc-for
+                        >
+                      </div></sc-if
+                    >
+                  </div>
+                  <div style="width: 100%">
+                    <div
+                      aria-label="Thread details"
+                      style="
+                        flex: 0 0 auto;
+                        margin: 10px 12px 0;
+                        border: 1px solid #2c2c2c;
+                        border-radius: 12px;
+                        background: #191919;
+                        font-size: 13px;
+                      "
+                    >
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 8px;
+                          padding: 6px 6px 6px 12px;
+                        "
+                      >
+                        <span style="display: flex; color: #a3a3a3"
+                          ><svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M6 7v10M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 17v-7a3 3 0 0 0-3-3h-3M14 4l-2 3 2 3"
+                            ></path></svg></span
+                        ><span>main</span>
+                        <span title="Changes vs origin/main" style="white-space: nowrap"
+                          ><span style="color: #34d399">+65</span>
+                          <span style="color: #f87171">−15</span></span
+                        >
+                        <span style="flex: 1"></span>
+                        <button
+                          type="button"
+                          style="
+                            height: 28px;
+                            padding: 0 10px;
+                            border: 0;
+                            border-radius: 8px;
+                            background: #f1f3f7;
+                            color: #111;
+                            font-size: 13px;
+                            font-weight: 500;
+                            white-space: nowrap;
+                          "
+                        >
+                          Commit &amp; push
+                        </button>
+                        <button
+                          type="button"
+                          class="h"
+                          onClick="{{toggleDetails}}"
+                          aria-expanded="{{detailsOpen}}"
+                          aria-label="More thread actions"
+                          title="Machine, editor and actions"
+                          style="
+                            width: 28px;
+                            height: 28px;
+                            padding: 0;
+                            border: 0;
+                            border-radius: 7px;
+                            background: transparent;
+                            color: #a3a3a3;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          "
+                        >
+                          <span style="{{detailsChev}}"
+                            ><svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M6 9l6 6 6-6"></path></svg
+                          ></span>
+                        </button>
+                      </div>
+                      <sc-if value="{{detailsOpen}}" hint-placeholder-val="{{ false }}">
+                        <div style="border-top: 1px solid #2c2c2c; padding: 4px 0">
+                          <div
+                            style="
+                              height: 32px;
+                              display: flex;
+                              align-items: center;
+                              gap: 12px;
+                              padding: 0 20px;
+                            "
+                          >
+                            <span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M4 5h16v11H4zM2 20h20"></path></svg></span
+                            ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                              >Joey’s MacBook Pro</span
+                            ><span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                                ></path></svg
+                            ></span>
+                          </div>
+                          <div
+                            style="
+                              height: 32px;
+                              display: flex;
+                              align-items: center;
+                              gap: 12px;
+                              padding: 0 20px;
+                            "
+                          >
+                            <span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"
+                                ></path></svg></span
+                            ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                              >Open in Cursor</span
+                            ><span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M6 9l6 6 6-6"></path></svg
+                            ></span>
+                          </div>
+                          <div
+                            style="
+                              height: 32px;
+                              display: flex;
+                              align-items: center;
+                              gap: 12px;
+                              padding: 0 20px;
+                            "
+                          >
+                            <span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M15 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"
+                                ></path></svg></span
+                            ><span style="flex: 1; min-width: 0; white-space: nowrap">Actions</span
+                            ><span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M6 9l6 6 6-6"></path></svg
+                            ></span>
+                          </div>
+                          <div
+                            style="
+                              height: 32px;
+                              display: flex;
+                              align-items: center;
+                              gap: 12px;
+                              padding: 0 20px;
+                            "
+                          >
+                            <span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M14 3H6v18h12V7zM12 9v6M9 12h6M9 18h6"></path></svg></span
+                            ><span style="flex: 1; min-width: 0; white-space: nowrap"
+                              >Changes vs origin/main</span
+                            ><span style="display: flex; color: #a3a3a3"
+                              ><svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M6 9l6 6 6-6"></path></svg
+                            ></span>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      flex: 1;
+                      min-height: 0;
+                      overflow: hidden;
+                      width: 100%;
+                      display: flex;
+                      flex-direction: column;
+                      box-sizing: border-box;
+                      padding: 14px 12px 0;
+                      font-size: 13px;
+                      overflow-y: auto;
+                    "
+                  >
+                    <div
+                      style="
+                        align-self: flex-end;
+                        max-width: 100%;
+                        flex: 0 0 auto;
+                        box-sizing: border-box;
+                        padding: 16px 12px 14px;
+                        border-radius: 14px;
+                        background: #2a2a2a;
+                        line-height: 23px;
+                      "
+                    >
+                      Because we have grouped all chats already on repository (in the left sidebar)
+                      it's not necessary to group it as well inside the chats parts. So remove the
+                      grouping there, just show chats under each other
+                    </div>
+                    <div
+                      style="
+                        margin-top: 18px;
+                        flex: 0 0 auto;
+                        padding: 0 4px 10px;
+                        border-bottom: 1px solid #262626;
+                        color: #a3a3a3;
+                      "
+                    >
+                      Working for 6m 21s
+                    </div>
+                    <div
+                      style="
+                        padding-top: 6px;
+                        display: flex;
+                        flex: 0 0 auto;
+                        min-width: 0;
+                        flex-direction: column;
+                      "
+                    >
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >The user wants me to remove the grouping of chats by repository in the
+                          chats section of the sidebar.</span
+                        >
+                      </div>
+                      <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                        I'll find where the Chats list groups threads by repository, then flatten
+                        that list so chats appear one after another.
+                      </p>
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >Read 1 file and searched code 5 times</span
+                        >
+                      </div>
+                      <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                        The screenshot matches Trail’s Chats panel. I’ll inspect how that list is
+                        built and whether it still groups threads by repository.
+                      </p>
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >Searched code 8 times and read 4 files</span
+                        >
+                      </div>
+                      <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                        The screenshot shows a repository folder row in the Chats list. I’ll inspect
+                        how that folder grouping is rendered so it can be removed.
+                      </p>
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M14 7l3-3 4 4-3 3zM15 9L5 19l-2-2L13 7"></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >Read 64 files, ran 1 command, and performed 67 other actions</span
+                        >
+                      </div>
+                      <p style="margin: 6px 0; padding: 0 2px; line-height: 23px; color: #e8e8ea">
+                        The Chats list is still using project folders because boring sidebar is on.
+                        I’ll flatten that list so chats sit under each other, since the project rail
+                        already groups by repository.
+                      </p>
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >Snapshot with image.</span
+                        >
+                      </div>
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: 14px;
+                          height: 28px;
+                          padding: 0 4px;
+                          color: #a3a3a3;
+                        "
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+                          ></path></svg
+                        ><span
+                          style="
+                            min-width: 0;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                          "
+                          >Evaluating script in the preview browser</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      width: calc(100% - 24px);
+                      flex: 0 0 112px;
+                      margin: 10px 0 12px;
+                      box-sizing: border-box;
+                      border: 1px solid #2c2c2c;
+                      border-radius: 20px;
+                      background: #191919;
+                      padding: 16px 10px 10px 16px;
+                      display: flex;
+                      flex-direction: column;
+                    "
+                  >
+                    <textarea
+                      aria-label="Message"
+                      value="{{draft}}"
+                      onChange="{{setDraft}}"
+                      placeholder="Ask anything. @ files, $ skills, / commands"
+                      style="
+                        flex: 1;
+                        resize: none;
+                        border: 0;
+                        background: transparent;
+                        color: #f1f3f7;
+                        font-size: 14px;
+                        line-height: 22px;
+                        padding: 0;
+                        outline: none;
+                      "
+                    ></textarea>
+                    <div style="display: flex; align-items: center; gap: 12px; color: #a3a3a3">
+                      <button
+                        type="button"
+                        class="h"
+                        aria-label="Attach file"
+                        title="Attach file"
+                        style="
+                          width: 28px;
+                          height: 28px;
+                          flex: 0 0 28px;
+                          padding: 0;
+                          border: 0;
+                          border-radius: 7px;
+                          background: transparent;
+                          color: #a3a3a3;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                        "
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"
+                          ></path>
+                        </svg></button
+                      ><span style="flex: 1"></span><span style="color: #f1f3f7">Auto</span
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"
+                        ></path></svg
+                      ><button
+                        type="button"
+                        aria-label="Stop"
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border: 0;
+                          border-radius: 99px;
+                          background: #e26464;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                        "
+                      >
+                        <span
+                          style="width: 10px; height: 10px; border-radius: 2px; background: #fff"
+                        ></span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              </sc-if>
+            </sc-if>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"sidebar":{"editor":"enum","default":"files","options":["files","chats"]},"$preview":{"width":1728,"height":1086}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          const s = this.state || {};
+          const tab = s.tab || this.props.sidebar || 'files';
+          const changed = { 'apps/web/src/trail/TrailSidebar.tsx': 'M', 'apps/web/src/trail/chatList.logic.ts': 'M', 'apps/web/src/trail/chatList.test.ts': 'A' };
+          const folders = ['.agents/skills', '.cargo', '.claude', '.cursor', '.devcontainer', '.github', '.macroscope', '.repos', '.t3', '.vite-hooks', '.vscode', 'apps', 'assets', 'docs', 'evals', 'infra', 'native', 'node_modules', 'oxlint-plugin-t3code', 'packages', 'packaging', 'patches', 'release', 'scripts', 'skills', 'third-party-licenses'];
+          const files = ['.coderabbit.config.ts', '.env.example', '.gitattributes', '.gitignore', 'AGENTS.md', 'PATCHES.md', 'README.md', 'package.json'];
+          const kids = {
+            apps: ['desktop/', 'mobile/', 'server/', 'web/'], 'apps/web': ['src/', 'package.json'], 'apps/web/src': ['components/', 'trail/', 'main.tsx'],
+            'apps/web/src/trail': ['TrailSidebar.tsx', 'chatList.logic.ts', 'chatList.test.ts'], docs: ['adr/', 'product/'], 'docs/adr': ['0001-fork-t3-code.md'], 'docs/product': ['roadmap.md'],
+            packages: ['contracts/', 'shared/'], scripts: ['dev.ts']
+          };
+          const muted = ['.t3', 'node_modules', 'release'];
+          const GL = { ts: ['TS', '#60a5fa'], tsx: ['TS', '#60a5fa'], md: ['M↓', '#34d399'], json: ['{}', '#fbbf24'] };
+          const NAMED = { 'README.md': ['ⓘ', '#60a5fa'], '.gitignore': ['◆', '#7d7d7d'], '.gitattributes': ['◆', '#7d7d7d'], '.env.example': ['≡', '#fbbf24'] };
+          const glyph = (n) => NAMED[n] || GL[n.split('.').pop()] || ['≡', '#a3a3a3'];
+          const react = (n) => n.slice(-4) === '.tsx';
+          const open = s.open || { apps: true, 'apps/web': true, 'apps/web/src': true, 'apps/web/src/trail': true };
+          const first = 'apps/web/src/trail/TrailSidebar.tsx';
+          const tabs = s.tabs || [first];
+          const file = s.file && tabs.indexOf(s.file) >= 0 ? s.file : (tabs[tabs.length - 1] || null);
+          const openFile = (p) => this.setState({ file: p, tabs: tabs.indexOf(p) >= 0 ? tabs : tabs.concat([p]) });
+          const tone = (st) => (st === 'A' ? '#34d399' : '#f5b942');
+          const glyphStyle = (n) => 'flex:0 0 16px;text-align:center;font-size:10px;font-weight:700;color:' + glyph(n)[1];
+          const rowStyle = (on) => 'height:22px;flex:0 0 22px;width:100%;border:0;border-radius:0;display:flex;align-items:center;gap:6px;padding:0 14px 0 8px;font-size:13px;color:#d4d4d4;background:' + (on ? '#2a2a2a' : 'transparent');
+          const q = (s.query || '').trim().toLowerCase();
+          const all = [];
+          const walk = (path, name, isFolder, depth) => {
+            const isOpen = isFolder && !!open[path];
+            const st = changed[path] || '';
+            const dirty = isFolder && Object.keys(changed).some((c) => c.indexOf(path + '/') === 0);
+            all.push({
+              path, isFolder, depth, name, isFile: !isFolder, isReact: react(name), isText: !react(name), glyph: glyph(name)[0], glyphStyle: glyphStyle(name),
+              guides: Array.from({ length: depth }, (_, i) => i),
+              chevStyle: 'display:' + (isFolder ? 'flex' : 'none') + ';flex:0 0 16px;justify-content:center;color:#a3a3a3;transform:rotate(' + (isOpen ? 90 : 0) + 'deg)',
+              nameStyle: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (st ? tone(st) : dirty ? tone('M') : muted.indexOf(path) >= 0 ? '#737373' : '#d4d4d4'),
+              badge: st || (dirty ? '●' : ''), badgeStyle: 'font-size:' + (st ? 11 : 8) + 'px;font-weight:600;color:' + tone(st),
+              style: rowStyle(path === file),
+              pick: isFolder ? () => { const o = Object.assign({}, open); o[path] = !o[path]; this.setState({ open: o }); } : () => openFile(path)
+            });
+            if (isOpen) (kids[path] || []).forEach((k) => { const f = k.slice(-1) === '/'; const n = f ? k.slice(0, -1) : k; walk(path + '/' + n, n, f, depth + 1); });
+          };
+          folders.forEach((f) => walk(f, f.split('/').join(' / '), true, 0));
+          files.forEach((f) => walk(f, f, false, 0));
+          const every = [];
+          const collect = (p) => (kids[p] || []).forEach((k) => { if (k.slice(-1) === '/') collect(p + '/' + k.slice(0, -1)); else every.push(p + '/' + k); });
+          folders.forEach(collect); files.forEach((f) => every.push(f));
+          const flat = (p) => {
+            const name = p.split('/').pop(); const st = changed[p] || '';
+            return {
+              name, isReact: react(name), isText: !react(name), dir: p.split('/').slice(0, -1).join('/'), glyph: glyph(name)[0], glyphStyle: glyphStyle(name),
+              nameStyle: 'white-space:nowrap;color:' + (st ? tone(st) : '#d4d4d4'), badge: st, badgeStyle: 'font-size:11px;font-weight:600;color:' + tone(st),
+              style: rowStyle(p === file), pick: () => openFile(p)
+            };
+          };
+          const hits = q ? every.filter((p) => p.toLowerCase().indexOf(q) >= 0) : [];
+          const changesOpen = s.changesOpen !== false;
+          const rows = q ? hits.map((p) => { const f = flat(p); return { name: f.name + '  ' + f.dir, isFile: true, isReact: f.isReact, isText: f.isText, glyph: f.glyph, glyphStyle: f.glyphStyle, guides: [], chevStyle: 'display:none', nameStyle: f.nameStyle + ';overflow:hidden;text-overflow:ellipsis;white-space:pre', badge: f.badge, badgeStyle: f.badgeStyle, style: f.style, pick: f.pick }; }) : all;
+          const chatList = [
+            { title: 'It seems my folder for trail-v2 is 10G…', st: '✓ Done', c: '#34d399' },
+            { title: 'Because we have grouped all chats alr…', st: '◌ Working', c: '#60a5fa' }
+          ];
+          const sel = s.chat === undefined ? 1 : s.chat;
+          const seg = (on) => 'position:relative;flex:1;border:0;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;color:' + (on ? '#fff' : '#8f8f8f');
+          const DOT = { working: '#60a5fa', needs: '#fbbf24', done: '#34d399' };
+          const dot = (k) => 'flex:0 0 8px;width:8px;height:8px;border-radius:9px;background:' + DOT[k];
+          const repo = (i, list) => {
+            const count = (k) => list.filter((c) => c[0] === k).length;
+            return {
+              working: count('working') || '', done: count('done') || '', busy: count('working') + count('done') > 0, empty: list.length === 0, open: s.hoverWs === i,
+              enter: () => this.setState({ hoverWs: i }), leave: () => this.setState({ hoverWs: null }),
+              stats: [['working', 'working'], ['needs', 'needs you'], ['done', 'done']].filter((x) => count(x[0])).map((x) => ({ text: count(x[0]) + ' ' + x[1], dot: dot(x[0]) })),
+              chats: list.map((c) => ({ title: c[1], meta: c[2], dot: dot(c[0]), metaStyle: 'flex:0 0 auto;font-size:12px;color:' + (c[0] === 'needs' ? DOT.needs : '#8a8a8a'), pick: () => this.setState(i === 0 ? { chat: c[3], hoverWs: null } : { hoverWs: null }) }))
+            };
+          };
+          const repos = {
+            w0: repo(0, [['working', 'Because we have grouped all chats already…', '6m', 1], ['done', 'It seems my folder for trail-v2 is 10G…', '1h ago', 0]]),
+            w1: repo(1, [['needs', 'Approve database migration', 'Approval'], ['working', 'Backtest momentum strategy', '12m'], ['working', 'Fix websocket reconnect', '3m'], ['done', 'Add position sizing tests', '20m ago'], ['done', 'Refactor broker adapter', '2h ago'], ['done', 'Update README', 'yesterday']]),
+            w2: repo(2, [['done', 'Landing page copy', '35m ago'], ['done', 'Set up CI', '4h ago']]),
+            w3: repo(3, [])
+          };
+          const tabStyle = (on) => 'display:flex;align-items:center;gap:8px;height:30px;box-sizing:border-box;padding:0 10px;border:0;border-radius:8px;font-size:13px;background:' + (on ? '#2a2a2a' : 'transparent') + ';color:' + (on ? '#f1f3f7' : '#a3a3a3');
+          const CODE = {
+            'apps/web/src/trail/chatList.logic.ts': ['// One flat list: the workspace rail already groups by repository.', 'export function flatChats(threads: Thread[]) {', '  return [...threads].sort((a, b) => b.updatedAt - a.updatedAt);', '}'],
+            'apps/web/src/trail/TrailSidebar.tsx': ['import { flatChats } from "./chatList.logic";', '', 'export function TrailSidebar({ threads }: Props) {', '  return <ChatList items={flatChats(threads)} />;', '}']
+          };
+          return {
+            w0: repos.w0, w1: repos.w1, w2: repos.w2, w3: repos.w3,
+            sideOpen: s.sideOpen !== false, toggleSide: () => this.setState({ sideOpen: s.sideOpen === false }),
+            isChats: tab === 'chats', isFiles: tab === 'files',
+            showChats: () => this.setState({ tab: 'chats' }), showFiles: () => this.setState({ tab: 'files' }),
+            thumbStyle: 'position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:8px;background:#2e2e2e;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);transform:translateX(' + (tab === 'files' ? 100 : 0) + '%)',
+            chatsTabStyle: seg(tab === 'chats'), filesTabStyle: seg(tab === 'files'),
+            changedCount: Object.keys(changed).length, changes: changesOpen ? Object.keys(changed).map(flat) : [], showChanges: !q, changesOpen,
+            changesChev: 'display:flex;flex:0 0 16px;justify-content:center;transform:rotate(' + (changesOpen ? 90 : 0) + 'deg)',
+            searchOpen: !!s.searchOpen, toggleSearch: () => this.setState({ searchOpen: !s.searchOpen, query: '' }),
+            toggleChanges: () => this.setState({ changesOpen: !changesOpen }),
+            rows, noResults: !!q && !hits.length, query: s.query || '', setQuery: (e) => this.setState({ query: e.target.value }),
+            collapseAll: () => this.setState({ open: {} }),
+            chats: chatList.map((c, i) => ({ title: c.title, st: c.st, stStyle: 'font-size:13px;white-space:nowrap;color:' + c.c, style: 'height:36px;flex:0 0 36px;border:0;border-radius:9px;display:flex;align-items:center;gap:12px;padding:0 10px 0 38px;font-size:14px;color:#f1f3f7;background:' + (i === sel ? '#2a2a2a' : 'transparent'), pick: () => this.setState({ chat: i, threadsOpen: false }) })),
+            title: 'Because we have grouped all chats already on repos…',
+            dockTitle: chatList[sel].title,
+            dockOpen: s.dockOpen !== false, toggleDock: () => this.setState({ dockOpen: s.dockOpen === false }),
+            detailsOpen: !!s.details, toggleDetails: () => this.setState({ details: !s.details }),
+            detailsChev: 'display:flex;transform:rotate(' + (s.details ? 180 : 0) + 'deg)',
+            threadsOpen: !!s.threadsOpen, toggleThreads: () => this.setState({ threadsOpen: !s.threadsOpen }),
+            threadMenu: chatList.map((c, i) => ({ title: c.title, st: c.st, stStyle: 'font-size:12px;white-space:nowrap;color:' + c.c, style: 'height:30px;border:0;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 8px;font-size:13px;color:#f1f3f7;background:' + (i === sel ? '#2e2e2e' : 'transparent'), pick: () => this.setState({ chat: i, threadsOpen: false }) })),
+            draft: s.draft || '', setDraft: (e) => this.setState({ draft: e.target.value }),
+            noFile: !file,
+            hasTabs: tabs.length > 0, inFile: !!file,
+            tabs: tabs.map((p) => { const name = p.split('/').pop(); return { name, glyph: glyph(name)[0], glyphStyle: 'font-size:10px;font-weight:700;color:' + glyph(name)[1], style: tabStyle(p === file), pick: () => openFile(p), close: () => { const left = tabs.filter((x) => x !== p); this.setState({ tabs: left, file: p === file ? null : file }); } }; }),
+            path: file ? file.split('/').join(' › ') : '',
+            lines: (file ? CODE[file] || ['// ' + file.split('/').pop()] : []).map((text, i) => ({ no: i + 1, text: text || ' ' }))
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

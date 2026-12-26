@@ -220,8 +220,8 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
-// TRAIL-PATCH: Trail Feedback HTTP ingress for the Chrome extension.
-import * as TrailFeedbackHttp from "./trail/feedback/http.ts";
+// TRAIL-PATCH: Trail Pins HTTP ingress for the Chrome extension.
+import * as TrailPinsHttp from "./trail/pins/http.ts";
 import * as TrailDesignHttp from "./trail/design/http.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
@@ -725,7 +725,7 @@ const layerOrchestrationV2Runtime = RuntimeLayer.layerProduction.pipe(
       Layer.provide(RuntimeLayer.layerProjectService),
     ),
   ),
-  // TRAIL-PATCH: FeedbackService reads issues when the Chrome extension submits a batch.
+  // TRAIL-PATCH: PinService files issues when a published site gets a comment.
   Layer.provide(layerIssueService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
 );
 
@@ -1039,7 +1039,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
-    TrailFeedbackHttp.layer,
+    TrailPinsHttp.layer,
     TrailDesignHttp.layer,
     LinkThreadHttp.layer,
     DeviceHubProxy.layer,

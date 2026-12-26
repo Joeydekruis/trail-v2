@@ -26,8 +26,17 @@ export interface TerminalLaunchLocation {
   readonly worktreePath: string | null;
 }
 
+// TRAIL-PATCH: project drawers pass an explicit project and workspace-root launch location.
+export interface ThreadTerminalActionsOptions {
+  readonly project?: { readonly workspaceRoot: string } | null;
+  readonly defaultLocation?: TerminalLaunchLocation | null;
+}
+
 /** Allocate terminal ids and launch locations centrally so all surfaces share one view of sessions. */
-export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
+export function useThreadTerminalActions(
+  threadRef: ScopedThreadRef | null,
+  options?: ThreadTerminalActionsOptions,
+) {
   const openTerminalCommand = useAtomCommand(terminalEnvironment.open, "terminal open");
   const writeTerminal = useAtomCommand(terminalEnvironment.write, "terminal write");
   const closeTerminalCommand = useAtomCommand(terminalEnvironment.close, "terminal close");
@@ -41,7 +50,8 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
       : draftThread
         ? scopeProjectRef(draftThread.environmentId, draftThread.projectId)
         : null;
-  const project = useProject(projectRef);
+  const threadProject = useProject(projectRef);
+  const project = options?.project ?? threadProject;
   const threadWorktreePath = serverWorkspace?.worktreePath ?? draftThread?.worktreePath ?? null;
   const knownSessions = useKnownTerminalSessions({
     environmentId: threadRef?.environmentId ?? null,
@@ -74,8 +84,9 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
     return nextTerminalId([...ids], canReuse ? undefined : randomUUID());
   };
 
-  const defaultLaunchLocation = (): TerminalLaunchLocation | null =>
-    project
+  const defaultLaunchLocation = (): TerminalLaunchLocation | null => {
+    if (options?.defaultLocation) return options.defaultLocation;
+    return project
       ? {
           cwd: projectScriptCwd({
             project: { cwd: project.workspaceRoot },
@@ -84,6 +95,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
           worktreePath: threadWorktreePath,
         }
       : null;
+  };
 
   /** place mounts the destination before the server open resolves. */
   const launchTerminal = (input: {

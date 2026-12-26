@@ -1,6 +1,7 @@
 import { ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts";
 
-export const browserApiCorsAllowedMethods = ["GET", "POST", "OPTIONS"] as const;
+// TRAIL-PATCH: the Trail Pins Chrome extension updates and removes pins with PATCH and DELETE.
+export const browserApiCorsAllowedMethods = ["GET", "POST", "PATCH", "DELETE", "OPTIONS"] as const;
 export const browserApiCorsAllowedHeaders = [
   "authorization",
   "b3",

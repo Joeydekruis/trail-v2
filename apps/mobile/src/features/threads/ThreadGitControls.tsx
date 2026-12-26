@@ -76,6 +76,9 @@ export type ThreadGitControlsProps = ThreadGitMenuProps & {
   readonly terminalSessions: ReadonlyArray<TerminalMenuSession>;
   readonly onOpenTerminal: (terminalId?: string | null) => void;
   readonly onOpenNewTerminal: () => void;
+  readonly projectTerminalSessions: ReadonlyArray<TerminalMenuSession>;
+  readonly onOpenProjectTerminal: (terminalId?: string | null) => void;
+  readonly onOpenNewProjectTerminal: () => void;
   readonly onRunProjectScript: (script: ProjectScript) => Promise<void>;
 };
 

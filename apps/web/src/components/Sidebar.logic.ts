@@ -58,6 +58,7 @@ import { isTerminalFocused, subscribeToTerminalFocusChanges } from "../lib/termi
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isModelPickerOpen, subscribeToModelPickerVisibility } from "../modelPickerVisibility";
 import { shortcutModifierStore } from "../shortcutModifierState";
+import { readProjectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import {
@@ -910,7 +911,7 @@ export function threadShortcutContext(routeThreadRef: ScopedThreadRef | null) {
       routeThreadRef !== null &&
       selectThreadTerminalUiState(
         useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-        routeThreadRef,
+        readProjectTerminalSessionRef(routeThreadRef),
       ).terminalOpen,
     previewFocus: isPreviewFocused(),
     previewOpen:

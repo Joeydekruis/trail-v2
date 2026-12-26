@@ -98,13 +98,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import {
-  type AnyRouter,
-  type HistoryState,
-  useLocation,
-  useMatches,
-  useRouter,
-} from "@tanstack/react-router";
+import { type AnyRouter, type HistoryState, useMatches, useRouter } from "@tanstack/react-router";
 
 import {
   isAtomCommandInterrupted,
@@ -283,16 +277,11 @@ import {
   resolveTrailSidebarProjectScopeKeys,
   TRAIL_STRICT_PROJECT_SCOPE,
 } from "../trail/projectScope.logic";
-import { resolveTrailSidebarFilesCwd } from "../trail/files/trailSidebarFilesCwd.logic";
-import { resolveTrailSidebarFilesOpenRef } from "../trail/files/trailSidebarFilesOpenRef.logic";
-import { TrailWorktreeFilesSidebar } from "../trail/files/TrailWorktreeFilesSidebar";
-import { isTrailChatSidebarRoute } from "../trail/shell/trailChatRoute";
 import { SidebarTrailNav } from "../trail/shell/SidebarTrailNav";
-import {
-  TrailSidebarChatsFilesToggle,
-  useTrailSidebarListsFiles,
-} from "../trail/shell/TrailSidebarChatsFilesToggle";
-import { useTrailSidebarTabStore } from "../trail/shell/trailSidebarTabStore";
+// TRAIL-PATCH: IDE mode lists files only; the Agent | IDE switch lives in the sidebar header.
+import { useTrailSidebarListsFiles } from "../trail/shell/TrailAgentIdeToggle";
+import { TrailIdeExplorer } from "../trail/ide/TrailIdeExplorer";
+import { TrailIdeWorkspaceTracker } from "../trail/ide/TrailIdeWorkspaceTracker";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -306,6 +295,7 @@ import {
   usePromotingDraftThreadKeys,
 } from "../composerDraftStore";
 import { useComposerHandleContext } from "../composerHandleContext";
+import { readProjectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 import {
@@ -1903,7 +1893,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       if (event.detail === 1 && !isMobile && !window.matchMedia("(pointer: coarse)").matches) {
         const { terminalOpen } = selectThreadTerminalUiState(
           useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-          threadRef,
+          readProjectTerminalSessionRef(threadRef),
         );
         if (!terminalOpen) composerRef?.current?.focusAtEnd();
       }
@@ -3798,54 +3788,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
-  const chatPathname = useLocation({ select: (location) => location.pathname });
-  const trailChatSidebar = isTrailChatSidebarRoute(chatPathname, routeTarget);
   const trailSidebarFiles = useTrailSidebarListsFiles();
-  const showTrailFilesSidebar = trailChatSidebar && trailSidebarFiles;
-  const trailSidebarThread =
-    routeTarget?.kind === "server"
-      ? (listedThreads.find(
-          (thread) =>
-            thread.environmentId === routeTarget.threadRef.environmentId &&
-            thread.id === routeTarget.threadRef.threadId,
-        ) ?? null)
-      : null;
-  const trailSidebarDraft =
-    routeTarget?.kind === "draft" && routeDraftThread && !routeDraftThread.promotedTo
-      ? routeDraftThread
-      : null;
-  const trailSidebarProject =
-    trailSidebarThread !== null
-      ? (projectByKey.get(`${trailSidebarThread.environmentId}:${trailSidebarThread.projectId}`) ??
-        null)
-      : trailSidebarDraft !== null
-        ? (projectByKey.get(`${trailSidebarDraft.environmentId}:${trailSidebarDraft.projectId}`) ??
-          null)
-        : null;
-  const trailSidebarFilesCwd = resolveTrailSidebarFilesCwd({
-    worktreePath: trailSidebarThread?.worktreePath ?? trailSidebarDraft?.worktreePath ?? null,
-    projectWorkspaceRoot: trailSidebarProject?.workspaceRoot ?? null,
-  });
-  const trailSidebarFilesEnvironmentId =
-    trailSidebarThread?.environmentId ?? trailSidebarDraft?.environmentId ?? null;
-  const trailSidebarFilesThreadRef = resolveTrailSidebarFilesOpenRef({
-    routeTarget,
-    draftSession:
-      trailSidebarDraft !== null
-        ? {
-            environmentId: trailSidebarDraft.environmentId,
-            threadId: trailSidebarDraft.threadId,
-          }
-        : null,
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Files tab only applies on chat routes
-  useEffect(() => {
-    if (!trailChatSidebar) {
-      useTrailSidebarTabStore.getState().setTab("chats");
-    }
-  }, [trailChatSidebar]);
+  const showTrailFilesSidebar = trailSidebarFiles;
   return (
     <SidebarFolderDrop>
+      <TrailIdeWorkspaceTracker />
       <SidebarChromeHeader isElectron={isElectron} />
       <SidebarContent
         ref={sidebarContentRef}
@@ -3862,8 +3809,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         viewportFill={showTrailFilesSidebar}
         fixedHeader={
           <>
-            <SidebarTrailNav />
-            {trailChatSidebar ? <TrailSidebarChatsFilesToggle /> : null}
+            {showTrailFilesSidebar ? null : <SidebarTrailNav />}
             {showTrailFilesSidebar ? null : (
               <SidebarGroup
                 className="z-[1]"
@@ -3923,26 +3869,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       >
         {showTrailFilesSidebar ? (
           <SidebarGroup className="min-h-0 flex-1" data-trail-sidebar-files="">
-            <TrailWorktreeFilesSidebar
-              cwd={trailSidebarFilesCwd}
-              environmentId={trailSidebarFilesEnvironmentId}
-              projectName={
-                trailSidebarThread !== null
-                  ? (projectDisplayNameByKey.get(
-                      `${trailSidebarThread.environmentId}:${trailSidebarThread.projectId}`,
-                    ) ?? "")
-                  : trailSidebarDraft !== null
-                    ? (projectDisplayNameByKey.get(
-                        `${trailSidebarDraft.environmentId}:${trailSidebarDraft.projectId}`,
-                      ) ?? "")
-                    : ""
-              }
-              threadRef={trailSidebarFilesThreadRef}
-              worktreePath={
-                trailSidebarThread?.worktreePath ?? trailSidebarDraft?.worktreePath ?? null
-              }
-              branch={trailSidebarThread?.branch ?? trailSidebarDraft?.branch ?? null}
-            />
+            <TrailIdeExplorer />
           </SidebarGroup>
         ) : (
           <SidebarGroup className="flex-1" role="presentation">
@@ -4597,7 +4524,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarChromeFooter isElectron={isElectron} />
+      {showTrailFilesSidebar ? null : <SidebarChromeFooter isElectron={isElectron} />}
     </SidebarFolderDrop>
   );
 }

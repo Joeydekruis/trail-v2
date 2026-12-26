@@ -51,6 +51,7 @@ function layerElectronApp(
     setAppUserModelId: () => Effect.void,
     getAppMetrics: Effect.succeed([]),
     setDockIcon: () => Effect.void,
+    setOpenAtLogin: () => Effect.void,
     appendCommandLineSwitch: () => Effect.void,
     removeCommandLineSwitch: () => Effect.void,
     onBeforeQuitForUpdate: (listener) => registerListener("before-quit-for-update", listener),

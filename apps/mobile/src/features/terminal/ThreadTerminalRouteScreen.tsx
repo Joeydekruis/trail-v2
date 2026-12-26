@@ -6,6 +6,7 @@ import {
   type TerminalWriteInput,
   DEFAULT_TERMINAL_ID,
   EnvironmentId,
+  isProjectTerminalSessionId,
   ThreadId,
   sessionGrantsScope,
 } from "@t3tools/contracts";
@@ -329,9 +330,12 @@ export function ThreadTerminalRouteScreen(props: ThreadTerminalRouteScreenProps)
     ? EnvironmentId.make(routeEnvironmentIdRaw)
     : null;
   const access = useTerminalAccess(routeEnvironmentId);
+  const routeThreadIdRaw = firstRouteParam(params.threadId);
+  const routeThreadId = routeThreadIdRaw ? ThreadId.make(routeThreadIdRaw) : null;
+  const sessionThreadId = routeThreadId ?? selectedThread?.id ?? null;
   const knownSessions = useKnownTerminalSessions({
-    environmentId: selectedThread?.environmentId ?? null,
-    threadId: selectedThread?.id ?? null,
+    environmentId: selectedThread?.environmentId ?? routeEnvironmentId,
+    threadId: sessionThreadId,
   });
   const requestedTerminalId = firstRouteParam(params.terminalId);
   // A route without a terminal shows the thread's running one. The choice is
@@ -371,7 +375,7 @@ export function ThreadTerminalRouteScreen(props: ThreadTerminalRouteScreenProps)
 
   return (
     <ThreadTerminal
-      key={`${selectedThread.environmentId}:${selectedThread.id}:${terminalId}`}
+      key={`${selectedThread.environmentId}:${sessionThreadId ?? selectedThread.id}:${terminalId}`}
       params={params}
       routeEnvironmentId={routeEnvironmentId}
       selection={selection}
@@ -442,6 +446,8 @@ function ThreadTerminal(props: {
     selectedThreadDetail?.projection.thread.worktreePath ?? null;
   const routeThreadIdRaw = firstRouteParam(params.threadId);
   const routeThreadId = routeThreadIdRaw ? ThreadId.make(routeThreadIdRaw) : null;
+  const sessionThreadId = routeThreadId ?? selectedThread.id;
+  const projectOwned = isProjectTerminalSessionId(sessionThreadId);
   const environment = useEnvironmentPresentation(routeEnvironmentId);
   const isEnvironmentReady = environment.presentation?.connection.phase === "connected";
   // Any new positive value triggers capture, even on remount. Pass one only while pending and keep increasing it.
@@ -461,14 +467,14 @@ function ThreadTerminal(props: {
     themeVariables,
   } = useAppearancePreferences();
   const fontSize = appearance.terminalFontSize;
-  const terminalKey = `${selectedThread.environmentId}:${selectedThread.id}:${terminalId}`;
+  const terminalKey = `${selectedThread.environmentId}:${sessionThreadId}:${terminalId}`;
   const activeKnownSession =
     knownSessions?.find((session) => session.target.terminalId === terminalId) ?? null;
   const hasTerminalTarget = props.hasExplicitTerminalId || activeKnownSession !== null;
   const [pendingLaunch] = useState<PendingTerminalLaunch | null>(() =>
     takePendingTerminalLaunch({
       environmentId: selectedThread.environmentId,
-      threadId: selectedThread.id,
+      threadId: sessionThreadId,
       terminalId,
     }),
   );
@@ -485,14 +491,10 @@ function ThreadTerminal(props: {
   const [pasteSession] = useState(createTerminalPasteSession);
   const exitNavigation = useTerminalExitNavigation({
     environmentId: String(selectedThread.environmentId),
-    threadId: String(selectedThread.id),
+    threadId: String(sessionThreadId),
     readFallbackTerminalId: () =>
       previousLiveTerminalId({
-        sessions: readLiveTerminalSessions(
-          selectedThread.environmentId,
-          selectedThread.id,
-          messages,
-        ),
+        sessions: readLiveTerminalSessions(selectedThread.environmentId, sessionThreadId, messages),
         exitedTerminalId: terminalId,
       }),
   });
@@ -500,7 +502,7 @@ function ThreadTerminal(props: {
     terminalEnvironment.createSession({
       target: {
         environmentId: selectedThread.environmentId,
-        threadId: selectedThread.id,
+        threadId: sessionThreadId,
         terminalId,
       },
       gridSize: initialAttachGridSize,
@@ -529,8 +531,8 @@ function ThreadTerminal(props: {
           terminalLocation: activeKnownSession?.state.summary ?? null,
           activeSessionLocation: activeKnownSession?.state.summary ?? null,
           workspaceRoot: selectedThreadProject.workspaceRoot,
-          threadShellWorktreePath: selectedThread.worktreePath ?? null,
-          threadDetailWorktreePath: selectedThreadDetailWorktreePath,
+          threadShellWorktreePath: projectOwned ? null : (selectedThread.worktreePath ?? null),
+          threadDetailWorktreePath: projectOwned ? null : selectedThreadDetailWorktreePath,
         }
       : null,
   });
@@ -538,7 +540,7 @@ function ThreadTerminal(props: {
     () =>
       launchLocation !== null && hasResolvedFontPreference && isEnvironmentReady
         ? {
-            threadId: selectedThread.id,
+            threadId: sessionThreadId,
             terminalId,
             cwd: launchLocation.cwd,
             worktreePath: launchLocation.worktreePath,
@@ -555,7 +557,7 @@ function ThreadTerminal(props: {
       isEnvironmentReady,
       launchLocation,
       pendingLaunch,
-      selectedThread.id,
+      sessionThreadId,
       terminalId,
     ],
   );
@@ -567,7 +569,7 @@ function ThreadTerminal(props: {
     terminal: canOperateTerminal
       ? terminalAttachInput
       : observingTerminal
-        ? { threadId: selectedThread.id, terminalId }
+        ? { threadId: sessionThreadId, terminalId }
         : null,
   });
   useAtomMount(
@@ -675,7 +677,7 @@ function ThreadTerminal(props: {
     const result = await writeTerminal({
       environmentId: selectedThread.environmentId,
       input: {
-        threadId: selectedThread.id,
+        threadId: sessionThreadId,
         terminalId,
         data,
         ...(plainWrite ? { plainWrite } : {}),
@@ -743,7 +745,7 @@ function ThreadTerminal(props: {
     navigation.dispatch(
       StackActions.replace("ThreadTerminal", {
         environmentId: String(selectedThread.environmentId),
-        threadId: String(selectedThread.id),
+        threadId: String(sessionThreadId),
         terminalId: nextTerminalId,
       }),
     );
@@ -756,8 +758,8 @@ function ThreadTerminal(props: {
     }
     navigation.dispatch(
       StackActions.replace("Thread", {
-        environmentId: params.environmentId,
-        threadId: params.threadId,
+        environmentId: String(selectedThread.environmentId),
+        threadId: String(selectedThread.id),
       }),
     );
   };
@@ -772,7 +774,7 @@ function ThreadTerminal(props: {
         if (!readEnvironmentScope(selectedThread.environmentId, AuthTerminalOperateScope)) return;
         const result = await closeTerminal({
           environmentId: selectedThread.environmentId,
-          input: { threadId: selectedThread.id, terminalId, deleteHistory: true },
+          input: { threadId: sessionThreadId, terminalId, deleteHistory: true },
         });
         if (AsyncResult.isSuccess(result)) exitNavigation.exited();
         else Dialog.alert(gt`Couldn't close terminal`, gt`Check the connection and try again.`);
@@ -788,7 +790,7 @@ function ThreadTerminal(props: {
     navigation.dispatch(
       StackActions.replace("ThreadTerminal", {
         environmentId: String(selectedThread.environmentId),
-        threadId: String(selectedThread.id),
+        threadId: String(sessionThreadId),
         terminalId: nextOpenTerminalId({
           listedTerminalIds: terminalMenuSessions.map((session) => session.terminalId),
           activeRouteTerminalId: terminalId,
@@ -818,7 +820,7 @@ function ThreadTerminal(props: {
     void clearTerminal({
       environmentId: selectedThread.environmentId,
       input: {
-        threadId: selectedThread.id,
+        threadId: sessionThreadId,
         terminalId,
       },
     });

@@ -35,6 +35,8 @@ import {
   type ThreadRouteRenderState,
   type ThreadRouteTarget,
 } from "../threadRoutes";
+// TRAIL-PATCH: IDE mode hosts the chat view in a 440px column.
+import { useTrailIdeChatColumn } from "../trail/ide/trailIdeChatColumnContext";
 
 /**
  * Keeps the family of an open thread the shell leaves out (an older settled thread) in the shell
@@ -91,6 +93,7 @@ export function ThreadRouteView({
   background?: boolean;
 }) {
   const navigate = useNavigate();
+  const ideColumn = useTrailIdeChatColumn();
   // Matches still name the thread being left while a navigation away from it loads.
   const navigating = useRouterState({ select: (state) => state.isLoading });
   const draftId = target.kind === "draft" ? target.draftId : null;
@@ -276,15 +279,32 @@ export function ThreadRouteView({
     );
   }
 
+  const frame = (
+    <>
+      <BackgroundThreadContext value={background}>
+        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
+      </BackgroundThreadContext>
+      {background ? null : redirect}
+    </>
+  );
+
+  if (ideColumn) {
+    return (
+      <div
+        className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        inert={background}
+      >
+        {frame}
+      </div>
+    );
+  }
+
   return (
     <SidebarInset
       className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
       inert={background}
     >
-      <BackgroundThreadContext value={background}>
-        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
-      </BackgroundThreadContext>
-      {background ? null : redirect}
+      {frame}
     </SidebarInset>
   );
 }

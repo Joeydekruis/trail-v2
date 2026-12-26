@@ -2,6 +2,10 @@
 
 T3 Code includes integrated terminals running on the environment's host machine, with persistent scrollback across reconnects.
 
+The bottom terminal drawer is shared by every chat in the project and starts in the project folder. Toggle terminal drawer, or the drawer’s Hide Terminal control, hides that project terminal without stopping whatever is running in it. Show it again with the same toggle. A terminal opened from the right panel belongs to the current chat and starts in that chat's checkout. IDE mode keeps both: the drawer is still the project terminal, and the chat column can still open a local terminal. On mobile, the thread menu has separate local and project terminals.
+
+Switching repositories on the project rail hides the project terminal and opens that repository’s dashboard, so the previous repository’s chats and files leave the main view. The hidden shell keeps running; open the drawer again in that repository to see it.
+
 ## Choose a shell
 
 Set `T3CODE_TERMINAL_SHELL` in the T3 server's environment to an executable name or full path (no quotes or arguments) to override the platform default shell for new terminals. This does not affect agent commands or project setup/settle scripts.

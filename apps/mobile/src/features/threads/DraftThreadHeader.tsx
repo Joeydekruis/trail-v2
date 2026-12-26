@@ -69,10 +69,13 @@ export function DraftThreadHeader(props: {
         canOpenFiles: canReadFiles && props.cwd !== null,
         projectScripts: [],
         terminalSessions: [],
+        projectTerminalSessions: [],
         onOpenFilesInspector: openFiles,
         onOpenGitInspector: requiresThread,
         onOpenTerminal: requiresThread,
         onOpenNewTerminal: requiresThread,
+        onOpenProjectTerminal: requiresThread,
+        onOpenNewProjectTerminal: requiresThread,
         onRunProjectScript: async () => {
           requiresThread();
         },

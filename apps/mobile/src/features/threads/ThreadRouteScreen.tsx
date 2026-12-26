@@ -44,6 +44,7 @@ import {
   MessageId,
   type RunId,
   ThreadId,
+  projectTerminalSessionId,
   type ProjectScript,
 } from "@t3tools/contracts";
 import {
@@ -952,9 +953,23 @@ function ThreadRouteContent(
     environmentId: selectedThread?.environmentId ?? null,
     threadId: selectedThread?.id ?? null,
   });
+  const projectTerminalSessionThreadId = selectedThreadProject
+    ? ThreadId.make(projectTerminalSessionId(selectedThreadProject.id))
+    : null;
+  const { sessions: knownProjectTerminalSessions } = useKnownTerminalSessions({
+    environmentId: selectedThread?.environmentId ?? null,
+    threadId: projectTerminalSessionThreadId,
+  });
   const terminalMenuSessions = buildTerminalMenuSessions(
     {
       knownSessions: knownTerminalSessions ?? [],
+      workspaceRoot: selectedThreadProject?.workspaceRoot ?? null,
+    },
+    m,
+  );
+  const projectTerminalMenuSessions = buildTerminalMenuSessions(
+    {
+      knownSessions: knownProjectTerminalSessions ?? [],
       workspaceRoot: selectedThreadProject?.workspaceRoot ?? null,
     },
     m,
@@ -1199,6 +1214,48 @@ function ThreadRouteContent(
     });
   };
 
+  const handleOpenProjectTerminal = (nextTerminalId?: string | null) => {
+    if (
+      !selectedThread ||
+      !selectedThreadProject?.workspaceRoot ||
+      projectTerminalSessionThreadId === null ||
+      (!readEnvironmentScope(selectedThread.environmentId, AuthTerminalReadScope) &&
+        !readEnvironmentScope(selectedThread.environmentId, AuthTerminalOperateScope))
+    ) {
+      return;
+    }
+
+    void navigation.navigate("ThreadTerminal", {
+      environmentId: String(selectedThread.environmentId),
+      threadId: String(projectTerminalSessionThreadId),
+      ...(nextTerminalId ? { terminalId: nextTerminalId } : {}),
+    });
+  };
+
+  const handleOpenNewProjectTerminal = () => {
+    if (
+      !selectedThread ||
+      !selectedThreadProject?.workspaceRoot ||
+      projectTerminalSessionThreadId === null ||
+      !readEnvironmentScope(selectedThread.environmentId, AuthTerminalOperateScope)
+    ) {
+      return;
+    }
+
+    const nextId = nextOpenTerminalId({
+      listedTerminalIds: projectTerminalMenuSessions.map((session) => session.terminalId),
+      ...(knownProjectTerminalSessions === null ||
+      !readEnvironmentScope(selectedThread.environmentId, AuthTerminalReadScope)
+        ? { uniqueSuffix: uuidv4() }
+        : {}),
+    });
+    void navigation.navigate("ThreadTerminal", {
+      environmentId: String(selectedThread.environmentId),
+      threadId: String(projectTerminalSessionThreadId),
+      terminalId: nextId,
+    });
+  };
+
   const handleRunProjectScript = async (script: ProjectScript) => {
     if (
       !selectedThread ||
@@ -1275,8 +1332,11 @@ function ThreadRouteContent(
         )
       : [],
     terminalSessions: terminalMenuSessions,
+    projectTerminalSessions: projectTerminalMenuSessions,
     onOpenTerminal: handleOpenTerminal,
     onOpenNewTerminal: handleOpenNewTerminal,
+    onOpenProjectTerminal: handleOpenProjectTerminal,
+    onOpenNewProjectTerminal: handleOpenNewProjectTerminal,
     onRunProjectScript: handleRunProjectScript,
     onPull: gitActions.onPullSelectedThreadBranch,
     onRunAction: gitActions.onRunSelectedThreadGitAction,

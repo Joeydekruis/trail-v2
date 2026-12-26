@@ -1,6 +1,6 @@
 import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
 import * as GuestShareService from "../guest/GuestShareService.ts";
-import * as TrailFeedbackService from "../trail/feedback/FeedbackService.ts";
+import * as TrailPinService from "../trail/pins/PinService.ts";
 import * as DesignService from "../trail/design/DesignService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
@@ -458,8 +458,8 @@ export const layerProduction = Layer.mergeAll(
   layerFeedbackStoreProvided,
   GuestShareService.layer.pipe(Layer.provide(layerOrchestratorProvided)),
   DesignService.layer.pipe(Layer.provide(layerProjectService)),
-  // TRAIL-PATCH: Chrome extension feedback batches land as composer preview annotations.
-  TrailFeedbackService.layer.pipe(
+  // TRAIL-PATCH: Trail Pins store click-to-comment feedback and stream pin status.
+  TrailPinService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
         layerOrchestratorProvided,

@@ -8,21 +8,30 @@ import { resolveThreadRouteTarget } from "../threadRoutes";
 import { retainThreadFindForRoute } from "../components/chat/threadFindStore";
 import { ThreadLinkPrompt } from "../components/promptLinks/ThreadLinkPrompt";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
+// TRAIL-PATCH: Agent | IDE mode wraps the chat column and the editor stage.
+import { TrailIdeLayout } from "../trail/ide/TrailIdeLayout";
+import { useTrailIdeModeActive } from "../trail/ide/useTrailIdeMode";
 
 function ChatRouteLayout() {
   // Render both routes here so draft promotion keeps the same ChatView mounted.
   const { shownTarget, modalOpen } = useShownThreadRouteTarget();
+  const ideMode = useTrailIdeModeActive();
+  const chat = shownTarget ? (
+    <ThreadRouteView target={shownTarget} background={modalOpen} />
+  ) : modalOpen ? (
+    <SidebarInset className="h-dvh" />
+  ) : (
+    <Outlet />
+  );
   return (
     <>
       {shownTarget?.kind === "server" && !modalOpen ? (
         <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
       ) : null}
-      {shownTarget ? (
-        <ThreadRouteView target={shownTarget} background={modalOpen} />
-      ) : modalOpen ? (
-        <SidebarInset className="h-dvh" />
+      {ideMode && !modalOpen ? (
+        <TrailIdeLayout shownTarget={shownTarget}>{chat}</TrailIdeLayout>
       ) : (
-        <Outlet />
+        chat
       )}
       {modalOpen ? <Outlet /> : null}
       <GlobalVoiceInputIndicator hidden={modalOpen} />

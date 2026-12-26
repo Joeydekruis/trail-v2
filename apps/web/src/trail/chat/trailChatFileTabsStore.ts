@@ -2,6 +2,8 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { create } from "zustand";
 
+import { openTrailFileFromAgent } from "../ide/openTrailIdeFile";
+
 import {
   closeTrailChatFileTab,
   openTrailChatFileTab,
@@ -53,7 +55,7 @@ export function openTrailChatFile(
   line?: number,
 ): void {
   if (!TRAIL_CENTER_CHAT_FILE_TABS) return;
-  useTrailChatFileTabsStore.getState().openFile(threadRef, relativePath, line);
+  openTrailFileFromAgent(threadRef, relativePath, line);
 }
 
 export function useTrailChatFileTabActive(threadRef: ScopedThreadRef | null): boolean {

@@ -109,6 +109,16 @@
       // electron-builder from this workspace, outside its package scripts.
       "ignoreDependencies": ["playwright-core", "electron-builder"],
     },
+    "apps/trail-extension": {
+      // esbuild bundles these entry files; Chrome loads the built scripts by path.
+      "entry": [
+        "src/background.ts!",
+        "src/content.ts!",
+        "src/page.ts!",
+        "src/panel.tsx!",
+        "scripts/build.mjs",
+      ],
+    },
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
       // fixtures run under node.

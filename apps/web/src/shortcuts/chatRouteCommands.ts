@@ -41,6 +41,8 @@ import { defaultProjectFallbackReadyAtom } from "../state/projects";
 import { environmentPresentations } from "../state/presentation";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { readEnvironmentScope } from "../state/session";
+// TRAIL-PATCH: terminalOpen shortcut context reads the project drawer.
+import { readProjectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
@@ -50,6 +52,8 @@ import {
   TRAIL_STRICT_PROJECT_SCOPE,
 } from "../trail/projectScope.logic";
 import { type CommandHandler, registerCommands } from "./dispatcher";
+// TRAIL-PATCH: Agent | IDE mode switch.
+import { switchTrailUiMode } from "../trail/ide/trailIdeSwitch";
 
 const CHAT_ROUTE_ID = "/_chat";
 
@@ -153,6 +157,10 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
 
   return registerCommands(
     {
+      "ide.toggle": (event) => {
+        claim(event);
+        switchTrailUiMode(router);
+      },
       "chat.newLocal": startNewLocal,
       "chat.newWithoutProject": (event) => {
         const { activeThread, activeDraftThread } = readThreadContext();
@@ -255,7 +263,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
           terminalOpen: threadRef
             ? selectThreadTerminalUiState(
                 useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-                threadRef,
+                readProjectTerminalSessionRef(threadRef),
               ).terminalOpen
             : false,
           rightPanelOpen: isRightPanelOpen(threadRef),

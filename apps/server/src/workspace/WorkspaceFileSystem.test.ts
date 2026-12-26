@@ -820,6 +820,33 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
       }),
     );
 
+    it.effect("creates, renames and deletes paths inside a known workspace", () =>
+      Effect.gen(function* () {
+        const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const cwd = yield* makeTempDir;
+
+        yield* workspaceFileSystem.createDirectory({ cwd, relativePath: "notes" });
+        expect(yield* fileSystem.readDirectory(cwd)).toContain("notes");
+
+        yield* workspaceFileSystem.writeFile({
+          cwd,
+          relativePath: "notes/plan.md",
+          contents: "# Plan\n",
+        });
+        yield* workspaceFileSystem.renamePath({
+          cwd,
+          relativePath: "notes/plan.md",
+          nextRelativePath: "notes/done.md",
+        });
+        expect(yield* fileSystem.readFileString(path.join(cwd, "notes/done.md"))).toBe("# Plan\n");
+
+        yield* workspaceFileSystem.deletePath({ cwd, relativePath: "notes" });
+        expect(yield* fileSystem.readDirectory(cwd)).toEqual([]);
+      }),
+    );
+
     it.effect("writes files that sit beside git's folders", () =>
       Effect.gen(function* () {
         const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;

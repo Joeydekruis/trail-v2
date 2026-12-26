@@ -175,6 +175,9 @@ export interface ThreadTerminalMenuInput {
   readonly terminalSessions: ReadonlyArray<TerminalMenuSession>;
   readonly onOpenTerminal: (terminalId?: string | null) => void;
   readonly onOpenNewTerminal: () => void;
+  readonly projectTerminalSessions: ReadonlyArray<TerminalMenuSession>;
+  readonly onOpenProjectTerminal: (terminalId?: string | null) => void;
+  readonly onOpenNewProjectTerminal: () => void;
   readonly onRunProjectScript: (script: ProjectScript) => Promise<void>;
 }
 
@@ -209,6 +212,32 @@ export function buildThreadTerminalMenu(
       subtitle: resolve(msg("Start another shell for this thread")),
       disabled: !props.canOperateTerminal,
       onPress: props.onOpenNewTerminal,
+    },
+    ...props.projectTerminalSessions.map((session) => ({
+      id: `project-terminal-${session.terminalId}`,
+      title: resolve(msg`Project terminal ${{ name: session.displayLabel }}`),
+      icon: "terminal" as const,
+      subtitle: [
+        getTerminalStatusLabel(
+          {
+            status: session.status,
+            hasRunningSubprocess: session.hasRunningSubprocess,
+          },
+          resolve,
+        ),
+        basename(session.cwd),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      onPress: () => props.onOpenProjectTerminal(session.terminalId),
+    })),
+    {
+      id: "project-terminal-new",
+      title: resolve(msg("Open project terminal")),
+      icon: "plus",
+      subtitle: resolve(msg("Start a shell in the project folder")),
+      disabled: !props.canOperateTerminal,
+      onPress: props.onOpenNewProjectTerminal,
     },
   ];
   const scriptItems: AppBarMenuItem[] =

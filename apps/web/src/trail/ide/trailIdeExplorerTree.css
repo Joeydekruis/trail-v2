@@ -1,0 +1,64 @@
+:host {
+  --trees-font-size-override: 13px;
+  --trees-border-radius-override: 0px;
+  --trees-item-margin-x-override: 0px;
+  --trees-padding-inline-override: 8px;
+  --trees-item-padding-x-override: 8px;
+  --trees-item-row-gap-override: 6px;
+  --trees-level-gap-override: 14px;
+  --trees-icon-width-override: 16px;
+  --trees-git-lane-width-override: 14px;
+  --trees-indent-guide-bg-override: color-mix(in srgb, currentColor 22%, transparent);
+  --trees-selected-bg-override: color-mix(in srgb, currentColor 11%, transparent);
+  --trees-hover-bg-override: color-mix(in srgb, currentColor 6%, transparent);
+  --trees-focus-ring-color-override: color-mix(in srgb, currentColor 28%, transparent);
+  --trees-focus-ring-width-override: 1px;
+  --trees-git-modified-color-override: var(--warning);
+  --trees-git-added-color-override: var(--success);
+  --trees-git-untracked-color-override: var(--success);
+  --trees-status-modified-override: var(--warning);
+  --trees-status-added-override: var(--success);
+  --trees-status-untracked-override: var(--success);
+}
+
+button[data-type="item"],
+button[data-type="item"]::before {
+  border-radius: 0;
+}
+
+[data-item-section="spacing-item"] {
+  box-sizing: border-box;
+  width: 14px;
+  min-width: 14px;
+  margin-right: 0;
+  opacity: 1;
+  border-left: 1px solid var(--trees-indent-guide-bg);
+}
+
+:host(:hover) [data-item-section="spacing-item"] {
+  opacity: 1;
+}
+
+[data-item-type="folder"][data-item-contains-git-change="true"] > [data-item-section="content"] {
+  color: var(--warning);
+}
+
+svg[data-icon-name="file-tree-icon-chevron"] {
+  width: 12px;
+  height: 12px;
+}
+
+[data-item-section="git"] {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-item-contains-git-change="true"] > [data-item-section="git"] {
+  color: var(--warning);
+  opacity: 1;
+}
+
+[data-item-git-status="ignored"] > [data-item-section="content"] {
+  color: var(--trees-status-ignored);
+}

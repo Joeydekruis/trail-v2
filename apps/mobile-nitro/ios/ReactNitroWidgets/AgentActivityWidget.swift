@@ -13,7 +13,7 @@ struct AgentActivityTimelineProvider: TimelineProvider {
     AgentActivityEntry(
       date: Date(),
       payload: AgentActivityPayload(
-        title: "T3 Code",
+        title: "TRAIL",
         subtitle: "No active agents",
         activeCount: 0,
         updatedAt: nil,

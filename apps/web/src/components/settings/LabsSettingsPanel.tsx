@@ -62,30 +62,21 @@ export function LabsSettingsPanel() {
         <FastWorktreeCheckoutRow />
         <DeleteOldToolCallsRow />
       </SettingsSection>
-      {/* TRAIL-PATCH: Tencil install guidance in Labs (Joeydekruis/trail-v2) */}
-      <SettingsSection title={gt`Tencil`}>
-        <TencilRow />
+      {/* TRAIL-PATCH: Trail Pins install guidance in Labs (Joeydekruis/trail-v2) */}
+      <SettingsSection title={gt`Trail Pins`}>
+        <TrailPinsRow />
       </SettingsSection>
     </SettingsPageContainer>
   );
 }
 
-function TencilRow() {
+function TrailPinsRow() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   return (
     <SettingsRow
-      {...searchableSetting("tencil")}
-      description={gt`In your app, run npx tencil once (Node 22+). It pairs with this app and adds a review overlay; press C on your dev site to point and prompt. tencil.dev has the full guide. T3 Code never installs Tencil.`}
-      control={
-        <Button
-          size="sm"
-          variant="outline"
-          render={<a href="https://tencil.dev/" target="_blank" rel="noreferrer noopener" />}
-        >
-          <T>Open tencil.dev</T>
-        </Button>
-      }
+      {...searchableSetting("trail-pins")}
+      description={gt`Load the Trail Pins Chrome extension, pair it with a Connections pairing link, then click an element on your local app and press Enter. Trail stays the agent host; there is no extra daemon.`}
     />
   );
 }

@@ -7,6 +7,8 @@ import { withTerminalLease } from "../workspace/workspaceLease.ts";
 import {
   DEFAULT_TERMINAL_ID,
   DEFAULT_MAX_TERMINAL_BUFFER_BYTES,
+  isProjectTerminalSessionId,
+  projectIdFromTerminalSessionId,
   retainTerminalSnapshotHistory,
   TERMINAL_SEQUENCE_GROUND,
   TERMINAL_BRACKETED_PASTE_END,
@@ -2090,7 +2092,13 @@ function createTerminalSpawnEnv(
       );
     }
   }
-  spawnEnv[PortScanner.AGENT_THREAD_ENV] = threadId;
+  // TRAIL-PATCH: project shells carry T3CODE_PROJECT_ID and omit T3CODE_THREAD_ID.
+  if (isProjectTerminalSessionId(threadId)) {
+    const projectId = projectIdFromTerminalSessionId(threadId);
+    if (projectId !== null) spawnEnv.T3CODE_PROJECT_ID = projectId;
+  } else {
+    spawnEnv[PortScanner.AGENT_THREAD_ENV] = threadId;
+  }
   // A BROWSER the user or provider set, even an empty one, wins over T3's browser,
   // and so does a provider instance that removes BROWSER.
   if (

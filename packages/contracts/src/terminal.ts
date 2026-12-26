@@ -5,6 +5,26 @@ import { ProviderInstanceId } from "./providerInstance.ts";
 export const DEFAULT_TERMINAL_ID = "term-1";
 export const DEFAULT_MAX_TERMINAL_BUFFER_BYTES = 512 * 1024;
 
+// TRAIL-PATCH: project terminals reuse the threadId session group as `project:<projectId>`.
+/** Session-group prefix for terminals that belong to a project, not a chat. */
+const PROJECT_TERMINAL_SESSION_PREFIX = "project:";
+
+export function projectTerminalSessionId(projectId: string): string {
+  return `${PROJECT_TERMINAL_SESSION_PREFIX}${projectId}`;
+}
+
+export function isProjectTerminalSessionId(sessionId: string): boolean {
+  return (
+    sessionId.startsWith(PROJECT_TERMINAL_SESSION_PREFIX) &&
+    sessionId.length > PROJECT_TERMINAL_SESSION_PREFIX.length
+  );
+}
+
+export function projectIdFromTerminalSessionId(sessionId: string): string | null {
+  if (!isProjectTerminalSessionId(sessionId)) return null;
+  return sessionId.slice(PROJECT_TERMINAL_SESSION_PREFIX.length);
+}
+
 const historyEncoder = new TextEncoder();
 // A BOM at a retained chunk boundary is terminal data, not an encoding marker.
 const historyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });

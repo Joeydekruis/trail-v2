@@ -695,15 +695,13 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("beta alpha simlock callstack simulator emulator ios android pool lease gateway"),
     ],
   },
-  // TRAIL-PATCH: Tencil install guidance in Labs (Joeydekruis/trail-v2)
+  // TRAIL-PATCH: Trail Pins install guidance in Labs (Joeydekruis/trail-v2)
   {
-    id: "tencil",
-    title: msg("Tencil"),
+    id: "trail-pins",
+    title: msg("Trail Pins"),
     to: "/settings/labs",
     searchTerms: [
-      msg(
-        "beta point click ui overlay browser review visual feedback npx install vite nextjs daemon",
-      ),
+      msg("beta point click ui overlay browser review visual feedback chrome extension pins"),
     ],
   },
   {
@@ -1670,6 +1668,14 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Local environment"),
     to: "/settings/connections",
     searchTerms: [msg("turn off on disable enable local server agents remote only restart")],
+    desktopOnly: true,
+  },
+  // TRAIL-PATCH: Open Trail at login for Pins after reboot.
+  {
+    id: "open-at-login",
+    title: msg("Open Trail at login"),
+    to: "/settings/connections",
+    searchTerms: [msg("login startup launch reboot pins autostart")],
     desktopOnly: true,
   },
   {

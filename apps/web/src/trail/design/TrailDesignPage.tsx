@@ -24,7 +24,7 @@ import { isElectron } from "../../env";
 import { cn } from "../../lib/utils";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { useProjects } from "../../state/entities";
-import { openTrailChatFile } from "../chat/trailChatFileTabsStore";
+import { openTrailFileFromAgent } from "../ide/openTrailIdeFile";
 import { useTrailScopedProject } from "../useTrailScopedProject";
 
 import { fetchTrailDesignList, fetchTrailDesignPage } from "./trailDesignApi";
@@ -142,7 +142,7 @@ export function TrailDesignPage() {
     const target = getAppModalReturnThreadTarget();
     navigateToMainApp();
     if (target?.kind === "server") {
-      openTrailChatFile(target.threadRef, preview.detail.path);
+      openTrailFileFromAgent(target.threadRef, preview.detail.path);
     }
   };
 

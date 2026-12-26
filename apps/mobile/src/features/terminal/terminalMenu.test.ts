@@ -78,8 +78,11 @@ describe("buildThreadTerminalMenu", () => {
       canOperateTerminal: true,
       projectScripts: scripts,
       terminalSessions: [makeMenuSession({ terminalId: DEFAULT_TERMINAL_ID, status: "running" })],
+      projectTerminalSessions: [],
       onOpenTerminal: () => {},
       onOpenNewTerminal: () => {},
+      onOpenProjectTerminal: () => {},
+      onOpenNewProjectTerminal: () => {},
       onRunProjectScript: async () => {},
     });
 
@@ -88,6 +91,7 @@ describe("buildThreadTerminalMenu", () => {
     expect(menuActionsFromAppBarItems(menu!.items).map((action) => action.id)).toEqual([
       `terminal-${DEFAULT_TERMINAL_ID}`,
       "terminal-new",
+      "project-terminal-new",
       "script-setup",
       "script-archive",
     ]);
@@ -99,14 +103,18 @@ describe("buildThreadTerminalMenu", () => {
       canOperateTerminal: true,
       projectScripts: [],
       terminalSessions: [],
+      projectTerminalSessions: [],
       onOpenTerminal: () => {},
       onOpenNewTerminal: () => {},
+      onOpenProjectTerminal: () => {},
+      onOpenNewProjectTerminal: () => {},
       onRunProjectScript: async () => {},
     });
 
     expect(menu).not.toBeNull();
     expect(menuActionsFromAppBarItems(menu!.items).map((action) => action.id)).toEqual([
       "terminal-new",
+      "project-terminal-new",
       "script-none",
     ]);
   });

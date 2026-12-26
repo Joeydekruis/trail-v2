@@ -162,6 +162,12 @@ export interface GitActionsBranchFollower {
 
 interface GitActionsViewProps {
   compact?: boolean;
+  /** TRAIL-PATCH: keep the primary git action visible on the slim IDE git card. */
+  keepCompactActions?: boolean;
+  /** TRAIL-PATCH: hide the split-button menu when a parent chevron already opens git actions. */
+  hideMenu?: boolean;
+  /** TRAIL-PATCH: keep the git action menu without repeating the primary button. */
+  hidePrimary?: boolean;
   showActions?: boolean;
   showChanges?: boolean;
   onOpenChanges?: () => void;
@@ -1019,6 +1025,9 @@ function CheckoutGitActionsControl({
   quietUntilWork = false,
   changesBaseRef = null,
   compact = false,
+  keepCompactActions = false,
+  hideMenu = false,
+  hidePrimary = false,
   showActions = true,
   showChanges = true,
   onOpenChanges,
@@ -1667,7 +1676,8 @@ function CheckoutGitActionsControl({
             {initAction.isPending ? <T>Initializing...</T> : <T>Initialize Git</T>}
           </span>
         </ThreadDetailsControl>
-      ) : quietEmptyDraft || (compact && !gitActionProgress && !visibleInlineSuccess) ? null : (
+      ) : quietEmptyDraft ||
+        (compact && !keepCompactActions && !gitActionProgress && !visibleInlineSuccess) ? null : (
         <div
           role="group"
           aria-label={target ? gt`Git actions for ${{ name: target.name }}` : gt`Git actions`}
@@ -1680,7 +1690,7 @@ function CheckoutGitActionsControl({
             gitActionProgress && "bg-black/[0.035] dark:bg-white/[0.055]",
           )}
         >
-          {gitActionProgress ? (
+          {hidePrimary ? null : gitActionProgress ? (
             <ThreadDetailsControl
               aria-labelledby={progressLabelId}
               part="primary"
@@ -1774,9 +1784,11 @@ function CheckoutGitActionsControl({
               </Button>
             </div>
           ) : null}
-          {!gitActionProgress ? (
+          {!gitActionProgress && !hideMenu ? (
             <>
-              <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
+              {hidePrimary ? null : (
+                <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
+              )}
               <Menu
                 onOpenChange={(open) => {
                   if (open) {

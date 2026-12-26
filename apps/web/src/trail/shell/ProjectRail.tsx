@@ -11,6 +11,7 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useUiStateStore } from "../../uiStateStore";
 
 import { useTrailProjectScopeSync } from "../useTrailProjectScopeSync";
+import { switchTrailProjectScope } from "./switchTrailProject";
 
 import {
   AccentsSchema,
@@ -46,7 +47,7 @@ export function ProjectRail() {
   const gt = useGT();
   const groups = useSidebarProjectGroups().filter((group) => !group.archived);
   const scopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
-  const setScopeKeys = useUiStateStore((store) => store.setSidebarProjectScopeKeys);
+  const navigate = useNavigate();
   const [accentOverrides] = useLocalStorage(TRAIL_PROJECT_ACCENTS_STORAGE_KEY, {}, AccentsSchema);
 
   const activeKey = scopeKeys.length === 1 ? scopeKeys[0]! : null;
@@ -66,7 +67,11 @@ export function ProjectRail() {
                     aria-label={group.displayName}
                     aria-pressed={selected}
                     data-trail-project-chip=""
-                    onClick={() => setScopeKeys([group.projectKey])}
+                    onClick={() => {
+                      if (selected) return;
+                      switchTrailProjectScope(group.projectKey);
+                      void navigate({ to: "/dashboard" });
+                    }}
                   />
                 }
               >

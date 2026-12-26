@@ -49,6 +49,7 @@ import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentShell } from "../state/shell";
 import { threadFamilies } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
+import { readProjectTerminalSessionRef } from "../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import {
   buildDraftThreadRouteParams,
@@ -136,7 +137,10 @@ export function ReopenClosedViewShortcut() {
         : null;
   const terminalOpen = useTerminalUiStateStore(
     (state) =>
-      selectThreadTerminalUiState(state.terminalUiStateByThreadKey, threadRef).terminalOpen,
+      selectThreadTerminalUiState(
+        state.terminalUiStateByThreadKey,
+        readProjectTerminalSessionRef(threadRef),
+      ).terminalOpen,
   );
   const previewOpen = useRightPanelStore(
     (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "preview",

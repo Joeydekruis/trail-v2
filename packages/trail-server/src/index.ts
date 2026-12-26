@@ -5,4 +5,7 @@ export * from "./design/previewQueue.ts";
 export * from "./elementContext.ts";
 export * from "./feedbackMessage.ts";
 export * from "./issueBody.ts";
+export * from "./pinEvents.ts";
+export * from "./pinRouting.ts";
+export * from "./pinStatus.ts";
 export * from "./portRouting.ts";

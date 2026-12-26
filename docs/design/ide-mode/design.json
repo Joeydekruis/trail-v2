@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "folder": "ide-mode",
+  "title": "Agent and IDE mode",
+  "pages": {
+    "ide": {
+      "file": "ide.html",
+      "title": "IDE mode",
+      "kind": "screen",
+      "versions": [
+        {
+          "n": 1,
+          "commit": "",
+          "hash": "sha256:8e91221058a2967ce61449beacf94740c75c2beb4753b729433b14402f013b8d",
+          "note": "Option C, ready to build",
+          "at": "2026-12-26T11:00:00Z",
+          "by": "claude"
+        },
+        {
+          "n": 2,
+          "commit": "",
+          "hash": "sha256:01e0152dc10df1a45763a20807fea1195dba2f91b938a3b84afe585ca3f7062b",
+          "note": "Wider project rail with working/done badges and hover card",
+          "at": "2026-12-26T13:05:00Z",
+          "by": "claude"
+        }
+      ]
+    },
+    "agent": {
+      "file": "agent.html",
+      "title": "Agent mode",
+      "kind": "screen",
+      "versions": [
+        {
+          "n": 1,
+          "commit": "",
+          "hash": "sha256:84c2beaf21926db9be338b662d33274142122e208f72c282fa72c296756ff23f",
+          "note": "Option C, ready to build",
+          "at": "2026-12-26T11:00:00Z",
+          "by": "claude"
+        },
+        {
+          "n": 2,
+          "commit": "",
+          "hash": "sha256:1e3e43b4b5740f397cfa04f68484bdd05caeccdf8aed359c8762fdbafbcab389",
+          "note": "Wider project rail with working/done badges and hover card",
+          "at": "2026-12-26T13:05:00Z",
+          "by": "claude"
+        }
+      ]
+    }
+  },
+  "source": "Claude Design canvas: Trail Desktop, Workspace switcher & Kanban (option C)"
+}

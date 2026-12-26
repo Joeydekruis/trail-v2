@@ -1,5 +1,7 @@
 # Brand icons
 
+Trail uses the committed glass-flat exports in `dev/`, `nightly/`, and `prod/`. Running `vp run icons:export` regenerates the upstream T3 Icon Composer artwork and will overwrite those files.
+
 The three Icon Composer projects are the source of truth for full application icons:
 
 - `dev/app-icon.icon`

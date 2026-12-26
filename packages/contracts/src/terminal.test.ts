@@ -3,6 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   chunkTerminalWrite,
+  isProjectTerminalSessionId,
+  projectIdFromTerminalSessionId,
+  projectTerminalSessionId,
   retainTerminalSnapshotHistory,
   retainedTerminalHistory,
   skipTerminalSnapshotContinuation,
@@ -62,6 +65,17 @@ describe("chunkTerminalWrite", () => {
       5,
     ]);
     expect(chunks.join("")).toHaveLength(TERMINAL_WRITE_MAX_LENGTH * 2 + 5);
+  });
+});
+
+describe("project terminal session ids", () => {
+  it("round-trips a project id and rejects chat thread ids", () => {
+    const sessionId = projectTerminalSessionId("proj-1");
+    expect(sessionId).toBe("project:proj-1");
+    expect(isProjectTerminalSessionId(sessionId)).toBe(true);
+    expect(projectIdFromTerminalSessionId(sessionId)).toBe("proj-1");
+    expect(isProjectTerminalSessionId("thread-1")).toBe(false);
+    expect(projectIdFromTerminalSessionId("project:")).toBeNull();
   });
 });
 

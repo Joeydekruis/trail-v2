@@ -4,6 +4,7 @@ import * as Schema from "effect/Schema";
 
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import * as DesktopLifecycle from "../../app/DesktopLifecycle.ts";
+import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as DesktopAppSettings from "../../settings/DesktopAppSettings.ts";
 import * as IpcChannels from "../channels.ts";
 import { makeIpcMethod, makeSyncIpcMethod } from "../DesktopIpc.ts";
@@ -14,6 +15,30 @@ export const getLocalEnvironmentEnabled = makeSyncIpcMethod({
   handler: Effect.fn("desktop.ipc.localEnvironment.getEnabled")(function* () {
     const appSettings = yield* DesktopAppSettings.DesktopAppSettings;
     return (yield* appSettings.get).localEnvironmentEnabled;
+  }),
+});
+
+export const getOpenAtLogin = makeSyncIpcMethod({
+  channel: IpcChannels.GET_OPEN_AT_LOGIN_CHANNEL,
+  result: Schema.Boolean,
+  handler: Effect.fn("desktop.ipc.localEnvironment.getOpenAtLogin")(function* () {
+    const appSettings = yield* DesktopAppSettings.DesktopAppSettings;
+    return (yield* appSettings.get).openAtLogin;
+  }),
+});
+
+export const setOpenAtLogin = makeIpcMethod({
+  channel: IpcChannels.SET_OPEN_AT_LOGIN_CHANNEL,
+  payload: Schema.Boolean,
+  result: Schema.Void,
+  handler: Effect.fn("desktop.ipc.localEnvironment.setOpenAtLogin")(function* (enabled) {
+    const appSettings = yield* DesktopAppSettings.DesktopAppSettings;
+    const electronApp = yield* ElectronApp.ElectronApp;
+    const environment = yield* DesktopEnvironment.DesktopEnvironment;
+    yield* appSettings.setOpenAtLogin(enabled);
+    if (environment.platform === "darwin" || environment.platform === "win32") {
+      yield* electronApp.setOpenAtLogin(enabled);
+    }
   }),
 });
 

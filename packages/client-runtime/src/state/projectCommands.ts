@@ -259,6 +259,54 @@ export function createProjectEnvironmentAtoms<R, E>(
       scheduler: projectScheduler,
       concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
     }),
+    createDirectory: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:create-directory",
+      tag: WS_METHODS.projectsCreateDirectory,
+      scheduler: fileScheduler,
+      concurrency: {
+        mode: "serial",
+        key: ({ environmentId, input }) =>
+          JSON.stringify([environmentId, input.cwd, input.relativePath]),
+      },
+      execute: (input) => requestGuarded(WS_METHODS.projectsCreateDirectory, input),
+      onSuccess: ({ environmentId, input }, registry) =>
+        Effect.sync(() => {
+          const revision = projectFileWriteRevision(environmentId, input.cwd);
+          if (registry.getNodes().has(revision)) registry.update(revision, (count) => count + 1);
+        }),
+    }),
+    renamePath: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:rename-path",
+      tag: WS_METHODS.projectsRenamePath,
+      scheduler: fileScheduler,
+      concurrency: {
+        mode: "serial",
+        key: ({ environmentId, input }) =>
+          JSON.stringify([environmentId, input.cwd, input.relativePath]),
+      },
+      execute: (input) => requestGuarded(WS_METHODS.projectsRenamePath, input),
+      onSuccess: ({ environmentId, input }, registry) =>
+        Effect.sync(() => {
+          const revision = projectFileWriteRevision(environmentId, input.cwd);
+          if (registry.getNodes().has(revision)) registry.update(revision, (count) => count + 1);
+        }),
+    }),
+    deletePath: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:delete-path",
+      tag: WS_METHODS.projectsDeletePath,
+      scheduler: fileScheduler,
+      concurrency: {
+        mode: "serial",
+        key: ({ environmentId, input }) =>
+          JSON.stringify([environmentId, input.cwd, input.relativePath]),
+      },
+      execute: (input) => requestGuarded(WS_METHODS.projectsDeletePath, input),
+      onSuccess: ({ environmentId, input }, registry) =>
+        Effect.sync(() => {
+          const revision = projectFileWriteRevision(environmentId, input.cwd);
+          if (registry.getNodes().has(revision)) registry.update(revision, (count) => count + 1);
+        }),
+    }),
     writeFile: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:projects:write-file",
       tag: WS_METHODS.projectsWriteFile,

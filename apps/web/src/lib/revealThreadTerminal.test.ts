@@ -1,10 +1,10 @@
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { beforeEach, expect, it } from "vite-plus/test";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
-import { type ThreadPopout, useThreadPopoutStore } from "../threadPopoutStore";
+import { useThreadPopoutStore } from "../threadPopoutStore";
 import { revealThreadTerminal } from "./revealThreadTerminal";
 
 const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("settled-thread"));
@@ -58,16 +58,20 @@ it("reopens the existing panel and selects a running terminal in its split", () 
   ).toEqual([]);
 });
 
-it("restores a maximized panel that hides the drawer terminal it reveals", () => {
+it("opens a chat terminal in the right panel when it is not already showing", () => {
   const panels = useRightPanelStore.getState();
   panels.open(threadRef, "diff");
   panels.setMaximized(threadRef, true);
 
   revealThreadTerminal(threadRef, "drawer-terminal", { sheetLayout: false });
 
-  expect(panelState()).toMatchObject({ isOpen: true, activeSurfaceId: "diff" });
-  expect(panelState().maximized).toBeUndefined();
-  expect(drawerState()).toMatchObject({ terminalOpen: true, activeTerminalId: "drawer-terminal" });
+  expect(panelState()).toMatchObject({ isOpen: true });
+  expect(
+    panelState().surfaces.some(
+      (surface) => surface.kind === "terminal" && surface.terminalIds.includes("drawer-terminal"),
+    ),
+  ).toBe(true);
+  expect(drawerState().terminalIds).toEqual([]);
 });
 
 it("keeps the panel maximized when the terminal it reveals is in the panel", () => {
@@ -81,25 +85,15 @@ it("keeps the panel maximized when the terminal it reveals is in the panel", () 
   expect(drawerState().terminalIds).toEqual([]);
 });
 
-it("closes a sheet panel that covers the drawer terminal it reveals", () => {
+it("opens a chat terminal in the panel even when a sheet is showing", () => {
   useRightPanelStore.getState().open(threadRef, "diff");
 
   revealThreadTerminal(threadRef, "drawer-terminal", { sheetLayout: true });
 
-  expect(panelState().isOpen).toBe(false);
-  expect(drawerState()).toMatchObject({ terminalOpen: true, activeTerminalId: "drawer-terminal" });
-});
-
-it("leaves alone a panel that the thread's own window does not draw", () => {
-  const panels = useRightPanelStore.getState();
-  panels.openThread(threadRef, ThreadId.make("side-chat"));
-  panels.setMaximized(threadRef, true);
-  const stored = panelState();
-  const popout = { key: scopedThreadKey(threadRef), threadRef, window: {} } as ThreadPopout;
-  useThreadPopoutStore.setState({ popouts: [popout] });
-
-  revealThreadTerminal(threadRef, "drawer-terminal", { sheetLayout: true });
-
-  expect(panelState()).toBe(stored);
-  expect(drawerState()).toMatchObject({ terminalOpen: true, activeTerminalId: "drawer-terminal" });
+  expect(
+    panelState().surfaces.some(
+      (surface) => surface.kind === "terminal" && surface.terminalIds.includes("drawer-terminal"),
+    ),
+  ).toBe(true);
+  expect(drawerState().terminalIds).toEqual([]);
 });

@@ -71,6 +71,16 @@ export function joinHostPath(folder: string, relativePath: string): string {
   return base + relativePath.split("/").join(separator);
 }
 
+export function pathIsAtOrUnder(path: string, root: string): boolean {
+  return path === root || path.startsWith(`${root}/`);
+}
+
+export function rewritePathPrefix(path: string, from: string, to: string): string {
+  if (path === from) return to;
+  if (path.startsWith(`${from}/`)) return `${to}${path.slice(from.length)}`;
+  return path;
+}
+
 export function fileBreadcrumbChildren(
   entries: readonly ProjectEntry[],
   directoryPath: string,

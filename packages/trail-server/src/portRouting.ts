@@ -32,7 +32,7 @@ function scriptMatchesPort(previewUrl: string, port: number): boolean {
 }
 
 export function projectIdsForPreviewPort(
-  projects: ReadonlyArray<OrchestrationProjectShell>,
+  projects: ReadonlyArray<Pick<OrchestrationProjectShell, "id" | "scripts">>,
   port: number,
 ): ReadonlySet<ProjectId> {
   const ids = new Set<ProjectId>();

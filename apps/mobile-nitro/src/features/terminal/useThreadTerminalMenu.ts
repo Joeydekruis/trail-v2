@@ -2,6 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
+  projectTerminalSessionId,
+  ThreadId,
   type ProjectScript,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -66,6 +68,13 @@ export function useThreadTerminalMenu(input: {
   );
   const settings = useAtomValue(serverEnvironment.configValueAtom(environmentId))?.settings;
   const { sessions } = useKnownTerminalSessions({ environmentId, threadId });
+  const projectSessionThreadId = project
+    ? ThreadId.make(projectTerminalSessionId(project.id))
+    : null;
+  const { sessions: projectSessions } = useKnownTerminalSessions({
+    environmentId,
+    threadId: projectSessionThreadId,
+  });
   const workspaceRoot = project?.workspaceRoot ?? null;
   if (workspaceRoot === null || project === null || (!canRead && !canOperate)) return [];
 
@@ -73,7 +82,12 @@ export function useThreadTerminalMenu(input: {
     { knownSessions: sessions ?? [], workspaceRoot },
     m,
   );
+  const projectMenuSessions = buildTerminalMenuSessions(
+    { knownSessions: projectSessions ?? [], workspaceRoot },
+    m,
+  );
   const listedIds = menuSessions.map((session) => session.terminalId);
+  const projectListedIds = projectMenuSessions.map((session) => session.terminalId);
   // Without the session list, a new id must not collide with a terminal it would have shown.
   const uniqueSuffix = () =>
     sessions === null || !readEnvironmentScope(environmentId, AuthTerminalReadScope)
@@ -87,6 +101,14 @@ export function useThreadTerminalMenu(input: {
     navigation.push("ThreadTerminal", {
       environmentId,
       threadId,
+      ...(terminalId === undefined ? {} : { terminalId }),
+    });
+  };
+  const openProject = (terminalId?: string) => {
+    if (projectSessionThreadId === null) return;
+    navigation.push("ThreadTerminal", {
+      environmentId,
+      threadId: projectSessionThreadId,
       ...(terminalId === undefined ? {} : { terminalId }),
     });
   };
@@ -152,6 +174,40 @@ export function useThreadTerminalMenu(input: {
             open(nextOpenTerminalId({ listedTerminalIds: listedIds, ...uniqueSuffix() }));
           },
         },
+    ...projectMenuSessions.map((session) => ({
+      id: `project-terminal-session:${session.terminalId}`,
+      title: m(msg`Project terminal ${{ name: session.displayLabel }}`),
+      icon: "terminal",
+      subtitle: [
+        getTerminalStatusLabel(
+          { status: session.status, hasRunningSubprocess: session.hasRunningSubprocess },
+          m,
+        ),
+        basename(session.cwd),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      onPress: () => openProject(session.terminalId),
+    })),
+    {
+      id: "project-terminal-new",
+      title: m(msg("Open project terminal")),
+      icon: "plus",
+      subtitle: m(msg("Start a shell in the project folder")),
+      disabled: !canOperate,
+      onPress: () => {
+        if (!readEnvironmentScope(environmentId, AuthTerminalOperateScope)) return;
+        openProject(
+          nextOpenTerminalId({
+            listedTerminalIds: projectListedIds,
+            ...(projectSessions === null ||
+            !readEnvironmentScope(environmentId, AuthTerminalReadScope)
+              ? { uniqueSuffix: randomUUID() }
+              : {}),
+          }),
+        );
+      },
+    },
     ...scripts.map((script) => ({
       id: `terminal-script:${script.id}`,
       title: projectScriptMenuLabel(script, m),

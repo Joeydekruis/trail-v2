@@ -433,6 +433,10 @@ const startup = Effect.gen(function* () {
     Effect.catchCause((cause) => fatalStartupCause("whenReady", cause)),
   );
   yield* logStartupInfo("app ready");
+  if (environment.platform === "darwin" || environment.platform === "win32") {
+    // TRAIL-PATCH: Open Trail at login so Pins works after a reboot with only the desktop app.
+    yield* electronApp.setOpenAtLogin((yield* desktopSettings.get).openAtLogin);
+  }
   if (environment.platform === "linux") {
     const selectedBackend = yield* safeStorage.selectedStorageBackend;
     yield* logStartupInfo("safe storage ready", {

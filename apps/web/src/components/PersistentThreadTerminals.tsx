@@ -1,3 +1,4 @@
+import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import {
   AuthTerminalOperateScope,
   type EnvironmentId,
@@ -46,6 +47,9 @@ interface TerminalLaunchLocationWithEnv {
 interface PersistentThreadTerminalDrawerProps {
   threadRef: { environmentId: EnvironmentId; threadId: ThreadId };
   threadId: ThreadId;
+  // TRAIL-PATCH: project-owned drawers launch at the workspace root.
+  project?: EnvironmentProject | null;
+  projectOwned?: boolean;
   active: boolean;
   composerHeight: number;
   launchContext: PersistentTerminalLaunchContext | null;
@@ -62,6 +66,8 @@ interface PersistentThreadTerminalDrawerProps {
 export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerminalDrawer({
   threadRef,
   threadId,
+  project: projectOverride = null,
+  projectOwned = false,
   active,
   composerHeight,
   launchContext,
@@ -76,15 +82,25 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
 }: PersistentThreadTerminalDrawerProps) {
   const messages = useMessages();
   const canOperateTerminal = useEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope);
-  const terminalActions = useThreadTerminalActions(threadRef);
-  const serverWorkspace = useThreadWorkspace(threadRef);
-  const draftThread = useComposerDraftStore((store) => store.getDraftThreadByRef(threadRef));
+  const projectLaunch =
+    projectOwned && projectOverride
+      ? { cwd: projectOverride.workspaceRoot, worktreePath: null }
+      : null;
+  const terminalActions = useThreadTerminalActions(
+    threadRef,
+    projectOwned ? { project: projectOverride, defaultLocation: projectLaunch } : undefined,
+  );
+  const serverWorkspace = useThreadWorkspace(projectOwned ? null : threadRef);
+  const draftThread = useComposerDraftStore((store) =>
+    projectOwned ? null : store.getDraftThreadByRef(threadRef),
+  );
   const projectRef = serverWorkspace
     ? scopeProjectRef(threadRef.environmentId, serverWorkspace.projectId)
     : draftThread
       ? scopeProjectRef(draftThread.environmentId, draftThread.projectId)
       : null;
-  const project = useProject(projectRef);
+  const threadProject = useProject(projectRef);
+  const project = projectOverride ?? threadProject;
   const terminalUiState = useTerminalUiStateStore((state) =>
     selectThreadTerminalUiState(state.terminalUiStateByThreadKey, threadRef),
   );
@@ -99,8 +115,9 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     panelSurfaces.flatMap((surface) => (surface.kind === "terminal" ? surface.terminalIds : [])),
   );
   const drawerTerminalSessions =
-    knownTerminalSessions?.filter((session) => !panelTerminalIds.has(session.target.terminalId)) ??
-    [];
+    knownTerminalSessions?.filter(
+      (session) => projectOwned || !panelTerminalIds.has(session.target.terminalId),
+    ) ?? [];
   const terminalLabelsById = new Map<string, string>();
   for (const session of drawerTerminalSessions) {
     terminalLabelsById.set(
@@ -112,8 +129,11 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
   for (const session of drawerTerminalSessions) {
     const summary = session.state.summary;
     if (!project || !summary) continue;
-    const worktreePathForLaunch =
-      launchContext !== null ? launchContext.worktreePath : summary.worktreePath;
+    const worktreePathForLaunch = projectOwned
+      ? null
+      : launchContext !== null
+        ? launchContext.worktreePath
+        : summary.worktreePath;
     terminalLaunchLocationsById.set(session.target.terminalId, {
       cwd: launchContext?.cwd ?? summary.cwd,
       worktreePath: worktreePathForLaunch,
@@ -141,16 +161,23 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     if (snapshotId === undefined) return;
     reconcileTerminalIds(threadRef, serverOrderedTerminalIds, snapshotId);
   }, [reconcileTerminalIds, serverOrderedTerminalIds, snapshotId, threadRef]);
-  const worktreePath = serverWorkspace?.worktreePath ?? draftThread?.worktreePath ?? null;
-  const effectiveWorktreePath = launchContext !== null ? launchContext.worktreePath : worktreePath;
-  const cwd =
-    launchContext?.cwd ??
-    (project
-      ? projectScriptCwd({
-          project: { cwd: project.workspaceRoot },
-          worktreePath: effectiveWorktreePath,
-        })
-      : null);
+  const worktreePath = projectOwned
+    ? null
+    : (serverWorkspace?.worktreePath ?? draftThread?.worktreePath ?? null);
+  const effectiveWorktreePath = projectOwned
+    ? null
+    : launchContext !== null
+      ? launchContext.worktreePath
+      : worktreePath;
+  const cwd = projectOwned
+    ? (project?.workspaceRoot ?? null)
+    : (launchContext?.cwd ??
+      (project
+        ? projectScriptCwd({
+            project: { cwd: project.workspaceRoot },
+            worktreePath: effectiveWorktreePath,
+          })
+        : null));
   const runtimeEnv = project
     ? projectScriptRuntimeEnv({
         project: { cwd: project.workspaceRoot },

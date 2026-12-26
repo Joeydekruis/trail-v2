@@ -67,6 +67,7 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import { resizeSnapShotSource } from "../../lib/snapShotSource";
 import { registerCommands } from "../../shortcuts/dispatcher";
+import { readProjectTerminalSessionRef } from "../../lib/projectTerminal";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../../terminalUiStateStore";
 import { toastManager } from "../ui/toast";
 import type { useComposerTriggerState } from "./useComposerTriggerState";
@@ -969,7 +970,7 @@ export function useComposerStash(input: {
     terminalOpen: Boolean(
       selectThreadTerminalUiState(
         useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-        routeThreadRef,
+        readProjectTerminalSessionRef(routeThreadRef),
       ).terminalOpen,
     ),
   }));

@@ -146,6 +146,8 @@ import { useStartTriage } from "../hooks/useStartTriage";
 import { pickTriageEnvironment } from "@t3tools/client-runtime/state/triage-target";
 import { useNewProject } from "../hooks/useNewProject";
 import { useSetEnvironmentPinned } from "../hooks/useEnvironmentPin";
+// TRAIL-PATCH: Agent | IDE mode switch in the command palette.
+import { switchTrailUiMode } from "../trail/ide/trailIdeSwitch";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpdate";
 import {
@@ -1613,6 +1615,18 @@ function OpenCommandPaletteDialog(props: {
   };
 
   const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
+
+  actionItems.push({
+    kind: "action",
+    value: "action:toggle-ide-mode",
+    searchTerms: ["ide", "agent", "mode", "files", "editor", "explorer"],
+    title: gt`Toggle Agent or IDE mode`,
+    icon: <SquarePenIcon className={ITEM_ICON_CLASS} />,
+    shortcutCommand: "ide.toggle",
+    run: async () => {
+      switchTrailUiMode(router);
+    },
+  });
 
   if (projects.length > 0) {
     const activeProjectTitle =

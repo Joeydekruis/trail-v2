@@ -344,6 +344,10 @@ import {
   ProjectWriteFileError,
   ProjectWriteFileInput,
   ProjectWriteFileResult,
+  ProjectPathInput,
+  ProjectRenamePathInput,
+  ProjectPathResult,
+  ProjectPathMutationError,
 } from "./project.ts";
 import {
   TerminalAttachInput,
@@ -549,6 +553,9 @@ export const WS_METHODS = {
   projectsSearchContents: "projects.searchContents",
   projectsSearchEntries: "projects.searchEntries",
   projectsWriteFile: "projects.writeFile",
+  projectsCreateDirectory: "projects.createDirectory",
+  projectsRenamePath: "projects.renamePath",
+  projectsDeletePath: "projects.deletePath",
   projectsMutate: "projects.mutate",
   projectsEnsureScratch: "projects.ensureScratch",
   projectsCreateNew: "projects.createNew",
@@ -1868,6 +1875,24 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
   error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectsCreateDirectoryRpc = Rpc.make(WS_METHODS.projectsCreateDirectory, {
+  payload: ProjectPathInput,
+  success: ProjectPathResult,
+  error: Schema.Union([ProjectPathMutationError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsRenamePathRpc = Rpc.make(WS_METHODS.projectsRenamePath, {
+  payload: ProjectRenamePathInput,
+  success: ProjectPathResult,
+  error: Schema.Union([ProjectPathMutationError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsDeletePathRpc = Rpc.make(WS_METHODS.projectsDeletePath, {
+  payload: ProjectPathInput,
+  success: ProjectPathResult,
+  error: Schema.Union([ProjectPathMutationError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   payload: ProjectMutation,
   success: Project,
@@ -2974,6 +2999,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
   WsProjectsWriteFileRpc,
+  WsProjectsCreateDirectoryRpc,
+  WsProjectsRenamePathRpc,
+  WsProjectsDeletePathRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,

@@ -139,13 +139,6 @@ export const TrailFeedbackContextResult = Schema.Struct({
 });
 export type TrailFeedbackContextResult = typeof TrailFeedbackContextResult.Type;
 
-/** Loopback-only dev helper for the Trail Feedback Chrome extension. */
-export const TrailFeedbackLocalBootstrapResult = Schema.Struct({
-  serverUrl: TrimmedNonEmptyString.check(Schema.isMaxLength(2048)),
-  accessToken: TrimmedNonEmptyString.check(Schema.isMaxLength(4096)),
-});
-export type TrailFeedbackLocalBootstrapResult = typeof TrailFeedbackLocalBootstrapResult.Type;
-
 export const TRAIL_FEEDBACK_FAILURE_REASONS = [
   "invalid",
   "unauthorized",
